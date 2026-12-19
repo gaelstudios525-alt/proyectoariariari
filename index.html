@@ -263,6 +263,7 @@ background:#071a10;border:1px dashed #2f7a4d;border-radius:12px;padding:12px;mar
 .pbar{height:8px;background:#0a1024;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:9px}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acid),var(--sky));border-radius:99px}
 .mlist{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.mblock{font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--gold);border-top:1px solid var(--line);padding-top:5px;margin-top:4px}
 .mitem{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--dim)}
 .mitem.done{color:var(--acid)}.mitem.cur{color:var(--gold);font-weight:700}
 .mitem .bx{width:14px;height:14px;border:1px solid currentColor;border-radius:4px;display:grid;place-items:center;font-size:9px;flex:none}
@@ -536,18 +537,15 @@ background:#071a10;border:1px dashed #2f7a4d;border-radius:12px;padding:12px;mar
 <p>Vitax vs Gael por toda la ciudad. Agarrá <b>2 pastillas 💊</b> y recién ahí podés tirarle <b>piedras</b> (clic / fuego). 3 impactos y lo derrotás. El primero en cruzar la meta también gana.</p>
 <div id="raceMenuBtns"></div><button id="raceMenuX" class="nbtn">Cerrar</button></div></div>
 <div id="cbarT" class="cbar"></div><div id="cbarB" class="cbar"></div><div id="flash"></div><div id="alarm"></div>
-<script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
-</script>
 <script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import * as THREE from './vendor/three/build/three.module.js';
+import {GLTFLoader} from './vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import * as BGU from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
+import {EffectComposer} from './vendor/three/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from './vendor/three/examples/jsm/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from './vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from './vendor/three/examples/jsm/postprocessing/ShaderPass.js';
+import {OutputPass} from './vendor/three/examples/jsm/postprocessing/OutputPass.js';
 const $=id=>document.getElementById(id);
 const isMobile=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<1200);
 const MAP=480,PARAMS=new URLSearchParams(location.search);
@@ -555,6 +553,7 @@ let FACE_FLIP=(localStorage.getItem('gty_face')??'1')==='1';
 const IS_ULTRA=(()=>{try{return localStorage.getItem('gty_q')==='ultra';}catch(e){return false;}})();
 const FOG_FAR=IS_ULTRA?215:178,CULL=FOG_FAR;
 const PLANT={x:620,z:0,w:46,d:34};
+const MARCOS_PLANT={x:182,z:181,w:32,d:28,h:12,points:[],markers:[],panels:[],roof:[],colliders:[],collapse:false,collapseT:0,built:false};
 const YH={x:-150,z:-100},SET={x:-150,z:-92},TRIPOD={x:-150,z:-86};
 const TW={x:0,z:140},TOWER={door:{x:TW.x,z:TW.z-8},term:{x:TW.x,z:TW.z+5.4},mk:null,mkExit:null};
 const TN={x:0,z:-180,w:26,d:26,fh:6,n:5,inside:false,onRoof:false,floor:0,det:0,alert:false,
@@ -1158,6 +1157,7 @@ merge(wa,M.conc);
 const inst=new THREE.InstancedMesh(new THREE.BoxGeometry(6,2.6,2.4),M.cont,48);
 const d=new THREE.Object3D(),col=new THREE.Color();let ci=0,tr=0;
 while(ci<48&&tr<4000){tr++;const x=rand(70,225),z=rand(110,225);
+if(Math.abs(x-MARCOS_PLANT.x)<22&&Math.abs(z-MARCOS_PLANT.z)<20)continue;
 if([96,150,204].some(v=>Math.abs(x-v)<7||Math.abs(z-v)<7))continue;
 const lv=1+(R()*3|0);
 for(let l=0;l<lv&&ci<48;l++){d.position.set(x,1.3+l*2.6,z);d.rotation.y=(R()<.5?0:Math.PI/2)+rand(-.06,.06);
@@ -1248,7 +1248,7 @@ for(const k of Object.keys(g2.attributes))if(!['position','normal','uv'].include
 gs.push(g2);ms.push(solid(Array.isArray(o.material)?o.material[0]:o.material));});
 if(gs.length){TREE_GEO=BGU.mergeGeometries(gs,true);TREE_MATS=ms;toast('🌳 arbol.glb cargado ✓');}}
 catch(e){toast('🌳 arbol.glb no encontrado — árboles procedurales');}}
-function buildTrees(){treeSpots=treeSpots.filter(t=>Math.hypot(t[0]-TN.x,t[1]-TN.z)>24&&Math.hypot(t[0]-TW.x,t[1]-TW.z)>26&&t[1]<230);
+function buildTrees(){treeSpots=treeSpots.filter(t=>Math.hypot(t[0]-TN.x,t[1]-TN.z)>24&&Math.hypot(t[0]-TW.x,t[1]-TW.z)>26&&Math.abs(t[0]-MARCOS_PLANT.x)>22&&Math.abs(t[1]-MARCOS_PLANT.z)>20&&t[1]<230);
 const n=treeSpots.length,d=new THREE.Object3D();
 const hAt=(x,z)=>inForest(x,z)||Math.max(Math.abs(x),Math.abs(z))>230?rand(5.5,9):rand(3.4,5.4);
 if(TREE_GEO){const inst=new THREE.InstancedMesh(TREE_GEO,TREE_MATS,n);
@@ -1359,6 +1359,33 @@ const head=new THREE.Mesh(new THREE.BoxGeometry(1.6,.25,.8),M.lamp);head.positio
 for(let i=0;i<5;i++){const a=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),M.alarm);a.position.set(X-16+i*8,H-2.2,Z-D/2+1);scene.add(a);FAC.alarms.push(a);}
 const sgn=new THREE.Mesh(new THREE.PlaneGeometry(13,2.8),std({map:TX.facSign,emissiveMap:TX.facSign,emissive:0xffffff,emissiveIntensity:.6,roughness:.7,noGI:true}));
 sgn.position.set(X,8,Z+D/2-.6);sgn.rotation.y=Math.PI;scene.add(sgn);}
+function buildMarcosPlant(){const P=MARCOS_PLANT,X=P.x,Z=P.z,W=P.w,D=P.d,H=P.h;P.panels=[];P.roof=[];P.colliders=[];P.points=[];P.markers=[];
+const floor=new THREE.Mesh(new THREE.BoxGeometry(W,.55,D),M.conc);floor.position.set(X,-.3,Z);floor.receiveShadow=true;scene.add(floor);worldTargets.push(floor);P.floor=floor;
+const addPanel=(x,y,z,w,h,d,wall=true,collidable=wall)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall?M.machine:M.roof);m.position.set(x,y,z);m.castShadow=Q.shadow>0;m.receiveShadow=true;scene.add(m);if(wall)worldTargets.push(m);
+const col=wall&&collidable?addBox(x,z,w/2,d/2):null;if(col){col.baseHx=col.hx;col.baseHz=col.hz;P.colliders.push(col);}const entry={mesh:m,vy:0,vx:0,vz:0,rx:0,rz:0,delay:0,falling:false,wall,home:m.position.clone(),homeRot:m.rotation.clone(),collider:col};(wall?P.panels:P.roof).push(entry);return entry;};
+for(let i=0;i<4;i++){const sx=X-W/2+W*(i+.5)/4;addPanel(sx,H/2,Z-D/2,W/4,H,.8);}
+for(const side of[-1,1])for(let i=0;i<4;i++){const sz=Z-D/2+D*(i+.5)/4;addPanel(X+side*(W/2-.4),H/2,sz,.8,H,D/4);}
+// Entrance wall split into three broad pieces around a roll-up door.
+addPanel(X-W*.34,H/2,Z+D/2,W*.32,H,.8);addPanel(X+W*.34,H/2,Z+D/2,W*.32,H,.8);addPanel(X,H-.8,Z+D/2,W*.36,1.6,.8);
+for(let i=0;i<4;i++)addPanel(X+(i%2?W/4:-W/4),H+.25,Z+(i<2?-D/4:D/4),W/2,.5,D/2,false);
+const ribMat=std({color:0x242a31,roughness:.66,metalness:.56});const ribs=[];
+for(let i=-3;i<=3;i++)ribs.push(box(.18,H,.18,X+i*4,H/2,Z-D/2+.55));merge(ribs,ribMat,false);
+const reactor=new THREE.Group();
+const core=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.2,8,18,1,true),std({color:0x303943,roughness:.4,metalness:.75,emissive:0x143b31,emissiveIntensity:.6,noGI:true}));core.position.set(X,4,Z);reactor.add(core);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.4,18),std({color:0x39424b,roughness:.3,metalness:.8}));cap.position.set(X,8.2,Z);reactor.add(cap);
+const glow=new THREE.Mesh(new THREE.CylinderGeometry(2.8,3.2,.15,18),new THREE.MeshBasicMaterial({color:0x39ff9a,transparent:true,opacity:.9}));glow.position.set(X,.09,Z);reactor.add(glow);scene.add(reactor);P.reactor=reactor;P.core=core;P.glow=glow;
+const consolePts=[ [X-10,Z+3],[X,Z+4],[X+10,Z+3],[X+10,Z-7],[X-5,Z-8] ];
+consolePts.forEach((q,i)=>{const g=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.5,.8),M.machine);body.position.y=.75;g.add(body);
+const screen=new THREE.Mesh(new THREE.BoxGeometry(.8,.55,.08),new THREE.MeshStandardMaterial({color:0x10151b,emissive:i===4?0xff3b3b:0x2dca97,emissiveIntensity:.7}));screen.position.set(0,1.15,.42);g.add(screen);
+for(const x of[-.36,.36]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),std({color:i===4?0xff3838:0x39ff9a,emissive:i===4?0xff1111:0x19ff9a,emissiveIntensity:1.5,noGI:true}));lamp.position.set(x,.25,.43);g.add(lamp);}
+g.position.set(q[0],0,q[1]);scene.add(g);P.points.push({x:q[0],z:q[1],mesh:g,screen});
+const marker=sprite(i===4?TX.wrench:TX.mark,q[0],2.4,q[1],.85);marker.visible=false;P.markers.push(marker);});
+P.points.forEach((p,i)=>{const c=addBox(p.x,p.z,.85,.8);c.baseHx=.85;c.baseHz=.8;P.colliders.push(c);});
+const signTex=txTex('MARCOS · PLANTA NUCLEAR','#101418','#ff4c4c',512,128,34);
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(12,2.2),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide}));sign.position.set(X,8.5,Z+D/2+.47);scene.add(sign);P.sign=sign;
+for(let i=0;i<4;i++){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,8,8),M.rust);pipe.position.set(X-12+i*8,4,Z-8);scene.add(pipe);P.panels.push({mesh:pipe,vy:0,vx:0,vz:0,rx:0,rz:0,delay:0,falling:false,wall:false,home:pipe.position.clone(),homeRot:pipe.rotation.clone(),collider:null});}
+P.built=true;}
 /* ============ TORRE NORTE (misión Gael 2) ============ */
 function buildTorreNorte(){const X=TN.x,Z=TN.z,W=TN.w,D=TN.d,H=TN.fh*TN.n+1.2;
 const shell=new THREE.Group();
@@ -1900,7 +1927,7 @@ setJ(av,'waist',C.lean||0,C.waistY||0);setJ(av,'neck',0,C.neckY||0);setJ(av,'hip
 const hj=av.J.hips;if(hj)hj.n.position.y=hj.p.y+crouchDrop+(st.noBob?0:Math.abs(Math.cos(av.step))*.035*move);}
 /* ============ ESTADO ============ */
 const state={inv:0,copT:0,runToggle:false,crouch:false,sprinting:false,running:false,t:0,ts:1,money:500,stars:0,mates:0,mateOn:false,mateT:0,
-hp:100,hpMax:100,armor:0,weapon:0,fireCd:0,inCar:null,controlled:0,wantedDecay:0,cutscene:false,py:0,vy:0,onGround:true,stepT:0,
+hp:100,hpMax:100,armor:0,weapon:0,fireCd:0,inCar:null,controlled:0,wantedDecay:0,cutscene:false,py:0,vy:0,vx:0,vz:0,onGround:true,stepT:0,
 moveAmt:0,fov:0,shake:0,startChar:0,aim:false,mode:'story',slot:0,playtime:0,hang:false,grip:100,swim:false};
 const GOODS=[{n:'🧉 Mate (+1 mate)',price:50},{n:'🦺 Chaleco (+50 armadura)',price:300},{n:'❤️ Curación (vida llena)',price:150}];
 function hurtPlayer(d){if(state.inv>0||d<=0||DEATH.on)return;const ab=Math.min(state.armor,d*.6);state.armor-=ab;state.hp-=d-ab;
@@ -1922,6 +1949,28 @@ const STORY=[
 {id:'m3',name:'Fierros del Puerto',where:'Centro · concesionaria',desc:'Choreate una SUV del centro y llevala al galpón industrial.',reward:9000,pos:[70,-70]},
 {id:'m4',name:'La Zapatería Maldita',where:'Zapatería · Centro',desc:'Visitá los tres comercios truchos y limpialos de polis.',reward:6500,pos:[-58,-14]},
 {id:'m5',name:'Rey de la Ciudad',where:'Plaza central',desc:'Aguantá 60 segundos con 5 estrellas encima.',reward:15000,pos:[0,10]}];
+const EXTRA_STORY=[
+{id:'vx1',name:'Pium Pium en Lo de Vitax',where:'Caja de la tienda · Centro',desc:'Un malentendido prende la caja: limpiá dos oleadas usando la cobertura y cambiá entre fierros y puños.',reward:6500,pos:[30,60],badge:{l:'V',c:'#4da3ff'}},
+{id:'vx2',name:'Traje Azul Blindado',where:'Convoy · Depósito',desc:'Escoltá el convoy por cuatro tramos, aguantá tres oleadas de patrullas y cubrí las recargas dramáticas.',reward:9000,pos:[150,150],badge:{l:'V',c:'#4da3ff'}},
+{id:'vx3',name:'Cacería en Zona Norte',where:'Calles de Zona Norte',desc:'Robá un auto, dispará desde la ventanilla y despejá tres controles entre puestos y carteles absurdos.',reward:10500,pos:[-40,-135],badge:{l:'V',c:'#4da3ff'}},
+{id:'vx4',name:'Torneo de Balazos',where:'Arena de la Plaza',desc:'Torneo contrarreloj: sobreviví 75 segundos, encadená bajas y subí el multiplicador de combo.',reward:12000,pos:[0,0],badge:{l:'V',c:'#4da3ff'}},
+{id:'vx5',name:'Último Cartucho del Mate',where:'Azotea de Torre Norte',desc:'Resistí con 4 estrellas y activá el Mate Supremo antes de que se termine el último cartucho.',reward:14000,pos:[0,-180],badge:{l:'V',c:'#4da3ff'}},
+{id:'ya1',name:'Calzoski.exe — Primer Ping',where:'Casa de Yael · Red local',desc:'Hackeá el nodo, aguantá las falsas alarmas sin disparar y escapá sin dejar rastro.',reward:6500,pos:[-150,-100],badge:{l:'Y',c:'#ff5fa8'}},
+{id:'ya2',name:'El Edit Maldito',where:'Set Calzoski',desc:'Entrá al sistema y sobreviví al render maldito: glitches de cámara, HUD saboteado y tres oleadas.',reward:8500,pos:[-150,-92],badge:{l:'Y',c:'#ff5fa8'}},
+{id:'ya3',name:'Fantasma en la R15',where:'Torre Prestige · nodo CCTV',desc:'Cloná la señal, apagá las cámaras y llegá al callejón antes de que cierre el firewall.',reward:9500,pos:[0,140],badge:{l:'Y',c:'#ff5fa8'}},
+{id:'ya4',name:'Subasta de caldruki.png',where:'Pantallas públicas · Centro',desc:'Comprometé tres servidores rivales y troleá las pantallas con subtítulos de chat.',reward:10500,pos:[30,60],badge:{l:'Y',c:'#ff5fa8'}},
+{id:'ya5',name:'Zero-Day en Torre Prestige',where:'Torre Prestige · núcleo',desc:'Intrusión multi-nodo contrarreloj y extracción bajo alerta máxima de cinco estrellas.',reward:14000,pos:[0,140],badge:{l:'Y',c:'#ff5fa8'}},
+{id:'ga1',name:'Bornetera Express',where:'Zona comercial · tablero de calle',desc:'Armá dos puentes eléctricos improvisados sin disparar una sola bala.',reward:6000,pos:[30,60],badge:{l:'G',c:'#2fd47a'}},
+{id:'ga2',name:'Cortocircuito en el Reactor 7',where:'Planta Nuclear Yeye',desc:'Resolvé la secuencia de cables con el reactor en presión y escapá antes de que cierre la puerta.',reward:9000,pos:[160,66],badge:{l:'G',c:'#2fd47a'}},
+{id:'ga3',name:'Apagón en Cadena',where:'Subestaciones · Centro',desc:'Saboteá tres subestaciones; cada apagón ciega una patrulla y abre el siguiente tramo.',reward:8500,pos:[-80,0],badge:{l:'G',c:'#2fd47a'}},
+{id:'ga4',name:'Operario en Sombras',where:'Pasillos técnicos · Planta',desc:'Colá los relés, armá el detonador remoto y salí por el corredor técnico antes de la alarma.',reward:10500,pos:[160,66],badge:{l:'G',c:'#2fd47a'}},
+{id:'ga5',name:'Sobrecarga del Tablero',where:'Reactor 7 · tablero principal',desc:'Desactivá el protocolo en tres fases de continuidad y fusibles; después corré hasta la salida.',reward:12500,pos:[160,66],badge:{l:'G',c:'#2fd47a'}},
+{id:'mx1',name:'Cadena Nacional & Hongo Express',where:'Torre Norte · sector de ruinas',desc:'Relevo dinámico: Gael corta energía, Yael abre cámaras y Vitax limpia el techo.',reward:16000,pos:[0,-180],badge:{l:'G/Y/V',c:'#c04dff'}},
+{id:'mx2',name:'Asalto al Núcleo Yeye',where:'Planta Nuclear · núcleo',desc:'Alterná entre hackear puertas, puentear la emergencia y contener la oleada final.',reward:18000,pos:[160,66],badge:{l:'G/Y/V',c:'#c04dff'}},
+{id:'mx3',name:'Final CGI en la Playa',where:'Muelle CGI · Playa',desc:'Perseguí bajo cinco estrellas, hackeá los semáforos y alcanzá la baliza/lancha para extraer.',reward:22000,pos:[16,280],badge:{l:'G/Y/V',c:'#c04dff'}},
+{id:'mx4',name:'Marcos vs. el Equipo Yeye',where:'Planta Nuclear de Marcos · Zona Industrial',desc:'Entren juntos, asegurá cinco puntos de la planta, sobreviví al soldado avanzado y escapá del colapso nuclear en helicóptero.',reward:30000,pos:[182,205],badge:{l:'G/Y/V',c:'#ff3d7f'}}];
+STORY.push(...EXTRA_STORY);
+const EXTRA_MISSIONS=Object.fromEntries(EXTRA_STORY.map(m=>[m.id,m]));
 const SAVE_KEY=i=>'gty_save_'+i;
 function readSave(i){try{const s=localStorage.getItem(SAVE_KEY(i));return s?JSON.parse(s):null;}catch(e){return null;}}
 function writeSave(i,d){try{localStorage.setItem(SAVE_KEY(i),JSON.stringify(d));}catch(e){}}
@@ -1951,7 +2000,12 @@ state.weapon=Math.max(0,av.owned.findIndex(Boolean));attachWeapon(av,state.weapo
 $('wname').textContent=WEAPONS[state.weapon].n;$('pjHud').textContent='🎭 '+PJ[state.controlled];
 $('rigChip').textContent=`${av.rig} ${av.parts}/15`;}
 const progress={done:[],active:null,phase:0,wi:0,wp:[],cops:[],timer:0,told:false,crate:false,toldSet:new Set(),gnFloor:0,gnData:null,mhGps:false};
-const MREQ={gn:['m0'],mh:['my','gn'],m2:['m0'],m3:['m1'],m4:['m2','m3'],m5:['m0','gn','m1','my','mh','m2','m3','m4']};
+const MREQ={gn:['m0'],mh:['my','gn'],m2:['m0'],m3:['m1'],m4:['m2','m3'],
+vx1:['m1'],vx2:['vx1'],vx3:['vx2'],vx4:['vx3'],vx5:['vx4'],
+ya1:['my'],ya2:['ya1'],ya3:['ya2'],ya4:['ya3'],ya5:['ya4'],
+ga1:['m0'],ga2:['ga1'],ga3:['ga2'],ga4:['ga3'],ga5:['ga4'],
+mx1:['vx5','ya5','ga5','m5'],mx2:['mx1'],mx3:['mx2'],mx4:['mx3'],
+m5:['m0','gn','m1','my','mh','m2','m3','m4']};
 function missionUnlocked(id){return(MREQ[id]||[]).every(r=>progress.done.includes(r));}
 function availMissions(){return STORY.filter(m=>!progress.done.includes(m.id)&&missionUnlocked(m.id));}
 const MBADGE={m0:{l:'G',c:'#2fd47a'},gn:{l:'G',c:'#2fd47a'},my:{l:'Y',c:'#ff5fa8'},mh:{l:'Y',c:'#ff5fa8'},m1:{l:'V',c:'#4da3ff'}};
@@ -1972,8 +2026,7 @@ return`<div class="slot"><div class="slotTop"><b>RANURA ${i+1} — ${esc(d.name|
 <div class="slotMeta"><span>Personaje <b>${PJ[d.char||0]}</b></span><span>Plata <b>$${d.money}</b></span><span>Mates <b>${d.mates}/10</b></span>
 <span>Progreso <b>${pct}%</b></span><span>${d.ruined?'🔥 Ciudad en ruinas':'🌆 Ciudad entera'}</span></div>
 <div class="pbar"><i style="width:${pct}%"></i></div>
-<div class="mlist">${STORY.map(m=>{const dn=done.includes(m.id),lk=!dn&&!(MREQ[m.id]||[]).every(r=>done.includes(r));
-return`<div class="mitem ${dn?'done':''}"${lk?' style="opacity:.5"':''}><span class="bx">${lk?'🔒':dn?'✓':(MBADGE[m.id]?MBADGE[m.id].l:'•')}</span>${esc(m.name)}${lk?' <small>(bloqueada)</small>':''}</div>`;}).join('')}</div>
+<div class="mlist">${(()=>{let prev='';return STORY.map(m=>{const block=m.id.startsWith('vx')?'BLOQUE VITAX · PIUM PIUM':m.id.startsWith('ya')?'BLOQUE YAEL · CALZOSKI / R15':m.id.startsWith('ga')?'BLOQUE GAEL · CABLEADOS':m.id.startsWith('mx')?'BLOQUE MIXTAS · RELEVO':'HISTORIA ORIGINAL';const head=block!==prev?`<div class="mblock">${block}</div>`:'';prev=block;const dn=done.includes(m.id),lk=!dn&&!(MREQ[m.id]||[]).every(r=>done.includes(r));return`${head}<div class="mitem ${dn?'done':''}"${lk?' style="opacity:.5"':''}><span class="bx">${lk?'🔒':dn?'✓':((MBADGE[m.id]||m.badge)?.l||'•')}</span>${esc(m.name)}${lk?' <small>(bloqueada)</small>':''}</div>`;}).join('');})()}</div>
 <div class="slotBtns"><button class="nbtn pri" data-load="${i}">▶ Continuar</button>
 <button class="nbtn" data-over="${i}">↺ Reiniciar</button><button class="nbtn dang" data-del="${i}">🗑 Borrar</button></div></div>`;}).join('');
 host.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>startGame(+b.dataset.load,false));
@@ -1986,7 +2039,8 @@ for(let i=0;i<3;i++){const d=readSave(i);if(d&&d.ts>bestTs){bestTs=d.ts;best=i;}
 if(best>=0){const d=readSave(best);const b=document.createElement('button');b.className='ghostbtn';
 b.textContent=`⏩ Continuar P${best+1} · ${d.done?.length||0}/${STORY.length}`;b.onclick=()=>startGame(best,false);host.appendChild(b);}
 const n=document.createElement('button');n.className='ghostbtn';n.textContent='✨ Historia nueva (P1)';
-n.onclick=()=>startGame(0,true);host.appendChild(n);}
+n.onclick=()=>startGame(0,true);host.appendChild(n);
+const slots=document.createElement('button');slots.className='ghostbtn';slots.textContent='💾 Elegir partida / ranura';slots.onclick=()=>{renderSlots();toggleSaves(true);};host.appendChild(slots);}
 function toggleSaves(f){const el=$('saves'),show=f??el.classList.contains('hidden');el.classList.toggle('hidden',!show);if(show)renderSlots();}
 /* ============ AUDIO ============ */
 const Radio={ctx:null,master:null,station:-1,step:0,next:0,timer:null,mp3:null,paused:false,noise:null,muted:false,rainGain:null,
@@ -2402,7 +2456,7 @@ function setChar(i){if(i===state.controlled||!avatars[i])return;
 if(CAL.carry)dropCarry();
 const o=avatars[state.controlled],n=avatars[i];
 o.home.copy(o.obj.position);n.obj.position.copy(o.obj.position);n.yaw=o.yaw;n.obj.rotation.y=o.yaw;
-o.obj.visible=true;n.obj.visible=true;state.controlled=i;state.py=0;state.vy=0;state.onGround=true;
+o.obj.visible=true;n.obj.visible=true;state.controlled=i;state.py=0;state.vy=0;state.vx=state.vz=0;state.onGround=true;
 if(!n.owned[state.weapon])state.weapon=Math.max(0,n.owned.findIndex(Boolean));
 attachWeapon(n,state.weapon);$('wname').textContent=WEAPONS[state.weapon].n;
 $('pjHud').textContent='🎭 '+PJ[i];$('rigChip').textContent=`${n.rig} ${n.parts}/15`;
@@ -2425,6 +2479,7 @@ const t=document.createElement('i');t.textContent=PJ[i][0];b.appendChild(t);
 b.onclick=()=>gtaSwitch(i);w.appendChild(b);});}
 function gtaSwitch(i){if(i===state.controlled||!avatars[i])return;
 if(!state.running||DEATH.on){return;}
+if(progress.active?.startsWith('mx')&&!state.cutscene&&!state.inCar){extraSetRole(i);toast('🎭 Relevo directo: '+PJ[i]);return;}
 if(state.cutscene||progress.active||RACE.on||state.inCar||TN.inside||TN.onRoof){toast('🎭 Ahora no podés cambiar de personaje');return;}
 const o=avatars[state.controlled],n=avatars[i];
 o.home.copy(o.obj.position);o.obj.visible=true;
@@ -2461,6 +2516,7 @@ function setWeapon(i){if(!owned()[i]){toast('❌ '+WEAPONS[i].n+' no está en tu
 state.weapon=i;$('wname').textContent=WEAPONS[i].n;attachWeapon(avatars[state.controlled],i);
 $('tFire').textContent=i===0?'👊 GOLPE':'🔫 FUEGO';sfxBlip(600);}
 function interactE(){
+if(mx4active()&&mx4Interact())return;
 if(state.cutscene&&!TN.inside)return;
 if(progress.active==='m0'&&progress.phase===1){const p=avatars[state.controlled].obj.position;
 if(Math.hypot(p.x-FAC.panel.x,p.z-FAC.panel.z)<5){openPuzzle(PZ_PLANT);return;}}
@@ -2474,6 +2530,7 @@ if(progress.active==='my'){if(progress.phase===1){calInteract();return;}
 if(progress.phase===3&&!CAL.gun&&Math.hypot(p.x-CAL.cache.position.x,p.z-CAL.cache.position.z)<2.2){grabCalGun();return;}}
 if(progress.active==='mh'&&progress.phase===2){const p=avatars[state.controlled].obj.position;
 if(Math.hypot(p.x-TOWER.term.x,p.z-TOWER.term.z)<2.8){openHack();return;}}
+if(EXTRA_MISSIONS[progress.active]&&extraMissionInteract())return;
 tryCar();}
 /* ============ CÁMARA ============ */
 function camTarget(){const a=avatars[state.controlled];
@@ -2495,14 +2552,14 @@ if(Math.abs(camera.fov-tf)>.05){camera.fov=tf;camera.updateProjectionMatrix();}
 if(Q.shadow){sun.target.position.set(tx,0,tz);sun.target.updateMatrixWorld();}}
 /* ============ ATAQUE ============ */
 const ray=new THREE.Raycaster();
-function attack(){if(!state.running)return;if(state.weapon===0)melee();else shoot();}
+function attack(){if(!state.running)return;if(extraMissionNoFire()&&state.weapon>0){if(state.fireCd<=0){state.fireCd=.7;toast('🤫 Esta misión exige cero disparos');}return;}if(state.weapon===0)melee();else shoot();}
 function melee(){if(RACE.on){raceThrow();return;}if(DEATH.on)return;
 if(state.cutscene||shopOpen||state.fireCd>0||puzzleOpen())return;
 state.fireCd=WEAPONS[0].rate;const av=avatars[state.controlled];av.punchT=.35;av.punchSide++;
 const fwd=new THREE.Vector3(Math.sin(av.yaw),0,Math.cos(av.yaw));
 const origin=av.obj.position.clone().add(new THREE.Vector3(0,1.1,0)).addScaledVector(fwd,.7);
 let hitAny=false;
-for(const n of npcs){if(n.dead)continue;if(n.guard&&n.gf!==TN.floor)continue;
+for(const n of npcs){if(n.dead)continue;if(n.guard&&n.gf!==TN.floor&&!mx4active())continue;
 if(n.av.obj.position.clone().add(new THREE.Vector3(0,1,0)).distanceTo(origin)<1.6){
 n.hp-=WEAPONS[0].dmg;bloodFx(n.av.obj.position.clone().add(new THREE.Vector3(0,1.2,0)));hitAny=true;
 if(!n.worker&&!n.guard)state.stars=clamp(state.stars+.3,0,5);
@@ -2518,9 +2575,10 @@ function shoot(){if(RACE.on){raceThrow();return;}if(DEATH.on)return;if(state.cut
 const w=WEAPONS[state.weapon];if(state.fireCd>0)return;state.fireCd=w.rate;state.stars=clamp(state.stars+.07,0,5);
 const av=avatars[state.controlled];av.recoil=1;av.shootT=.25;
 const from=camera.getWorldPosition(new THREE.Vector3()),dir=camera.getWorldDirection(new THREE.Vector3());
-const mz=av.muzzle?av.muzzle.getWorldPosition(new THREE.Vector3()):av.obj.position.clone().add(new THREE.Vector3(0,1.3,0));
+const mz=state.inCar?state.inCar.mesh.position.clone().add(new THREE.Vector3(0,1.15,0)):(av.muzzle?av.muzzle.getWorldPosition(new THREE.Vector3()):av.obj.position.clone().add(new THREE.Vector3(0,1.3,0)));
 const targets=[];
 for(const n of npcs)if(!n.dead&&n.av.obj.visible)targets.push(n.av.obj);
+if(mx4active()&&MX4.model&&MX4.model.visible)targets.push(MX4.model);
 for(const id in NET.peers){const p=NET.peers[id];if(p.av.obj.visible)targets.push(p.av.obj);if(p.car&&p.car.visible)targets.push(p.car);}
 for(const c of cars)if(!c.dead&&c.mesh.visible)targets.push(c.mesh);
 for(const h of HELIS)if(h.active)targets.push(h.g);
@@ -2538,13 +2596,13 @@ if(o?.userData.npcRef){const n=o.userData.npcRef;n.hp-=w.dmg;bloodFx(hit.point);
 if(n.hp<=0&&!n.dead){n.dead=true;n.t=0;if(n.guard){toast('🔫 Guardia neutralizado');if(n.cone)n.cone.visible=false;}
 else if(!n.worker){state.stars=clamp(state.stars+1,0,5);state.money+=n.cop?200:150;state.wantedDecay=0;toast(n.cop?'👮 policía eliminado +$200':'💀 eliminado +$150');}}}
 else if(o?.userData.peerRef){bloodFx(hit.point);pvpHit(o.userData.peerRef,w.dmg);}
-else if(o?.userData.carRef){const c=o.userData.carRef;c.hp-=w.dmg;impactFx(hit.point,nrm,true);if(c.hp<=0)destroyCar(c);}
+else if(o?.userData.carRef){const c=o.userData.carRef;if(!c.missionProtected)c.hp-=w.dmg;impactFx(hit.point,nrm,true);if(!c.missionProtected&&c.hp<=0)destroyCar(c);}
 else{impactFx(hit.point,nrm,false);if(hit.point.y>1.5&&Math.random()<.5)leafFx(hit.point);}}}
 muzzleFx(mz,dir);debris(mz.x,mz.y-.1,mz.z,M.brass,.5,true);sfxShot();
 if(last)netSend({t:'shot',a:[mz.x,mz.y,mz.z],b:[last.x,last.y,last.z]});}
 /* ============ POLICIA / MATES ============ */
 function updateWanted(dt){state.wantedDecay+=dt;state.copT=Math.max(0,state.copT-dt);
-if(state.wantedDecay>14&&state.stars>0&&progress.active!=='m5'&&progress.active!=='gn'){state.stars=Math.max(0,state.stars-1);state.wantedDecay=0;}
+if(state.wantedDecay>14&&state.stars>0&&progress.active!=='m5'&&progress.active!=='gn'&&!['vx5','ya5','mx3'].includes(progress.active)){state.stars=Math.max(0,state.stars-1);state.wantedDecay=0;}
 if(state.stars>=5&&police.length<2&&state.copT<=0&&!inPlant(camTarget().x,camTarget().z)&&progress.active!=='gn'){
 const a=Math.random()*Math.PI*2;state.copT=28;police.push(makeCar(Math.sin(a)*170,Math.cos(a)*170,0,'suv',0xffffff,true));toast('🚔 ¡Patrullero a 5 estrellas!');}
 if(state.stars<3&&police.length&&progress.active!=='m5'&&progress.active!=='my'&&progress.active!=='gn'){const p=police.pop();scene.remove(p.mesh);}}
@@ -2626,18 +2684,19 @@ poseAvatar(n.av,dt,state.t,{move:d>1.3?.9:0,force:true});return;}
 n.flee=true;poseAvatar(n.av,dt,state.t,{move:1,force:true});return;}
 if(Math.hypot(n.tx-n.av.obj.position.x,n.tz-n.av.obj.position.z)<1){n.tx=PLANT.x+rand(-16,16);n.tz=PLANT.z+rand(-11,11);}
 stepToward(n,n.tx,n.tz,1.1,dt);poseAvatar(n.av,dt,state.t,{move:.35,force:true});}
+function npcShotBlocked(n,target){const from=n.av.obj.position.clone().add(new THREE.Vector3(0,1.3,0)),to=target.clone().add(new THREE.Vector3(0,1,0)),delta=to.sub(from),dist=delta.length();if(dist<.2)return false;ray.set(from,delta.normalize());ray.far=dist-.65;return ray.intersectObjects(worldTargets,true).length>0;}
 function updateNPCs(dt){const pp=camTarget();
 for(const n of npcs){
-if(n.guard){continue;}
+if(n.guard&&!mx4active()){continue;}
 if(n.dead){n.t+=dt;if(n.t>5&&!n.worker){n.av.obj.visible=false;continue;}
 poseAvatar(n.av,dt,state.t,{dead:true,force:n.worker});continue;}
 if(n.worker){updateWorker(n,dt);continue;}
-const hostile=n.cop&&((progress.phase>=2&&progress.active==='m1')||['m2','m4','m5','my'].includes(progress.active)||(progress.active==='gn'&&progress.phase>=7)||(progress.active==='mh'&&progress.phase>=4));
+const hostile=n.cop&&(progress.cops.includes(n)||(mx4active()&&[...MX4.guards,MX4.vos,MX4.marcos].includes(n))||(progress.phase>=2&&progress.active==='m1')||['m2','m4','m5','my'].includes(progress.active)||(progress.active==='gn'&&progress.phase>=7)||(progress.active==='mh'&&progress.phase>=4));
 if(hostile){const dx=pp.x-n.av.obj.position.x,dz=pp.z-n.av.obj.position.z,d=Math.hypot(dx,dz);
 if(d>11)stepToward(n,pp.x,pp.z,2.4,dt);
 n.ccd-=dt;
 if(d<20&&n.ccd<=0){n.ccd=rand(1.7,2.8);
-const hit=Math.random()<(state.inCar?.22:.38)*(d>14?.7:1);
+const blockedCover=progress.active==='vx1'&&npcShotBlocked(n,pp),hit=!blockedCover&&Math.random()<(state.inCar?.22:.38)*(d>14?.7:1);
 const aim=pp.clone().add(new THREE.Vector3(0,1,0));
 if(!hit)aim.add(new THREE.Vector3(rand(-2.2,2.2),rand(-.5,1),rand(-2.2,2.2)));
 tracer(n.av.obj.position.clone().add(new THREE.Vector3(0,1.3,0)),aim);sfxShot();
@@ -2828,7 +2887,7 @@ if(ok===N){PZ.solved=true;pzFeed('✅ SECUENCIA CORRECTA — cadena armada','ok'
 setTimeout(()=>{closePuzzle();PZCFG.onSolve();},1300);return;}
 PZ.pressure=clamp(PZ.pressure+PZCFG.fail,0,100);
 pzFeed(`❌ Secuencia incorrecta: ${ok}/${N} cables en su lugar. La presión sube.`,'bad');sfxBlip(200);state.shake=Math.max(state.shake,.25);
-const px=progress.active==='gn'?TN.panel.x:FAC.panel.x,pz=progress.active==='gn'?TN.panel.z:FAC.panel.z,py=progress.active==='gn'?TN.roofY+1:2.5;
+const ext=progress.extra&&extraCurrentStep()?.target,px=ext?ext[0]:(progress.active==='gn'?TN.panel.x:FAC.panel.x),pz=ext?ext[1]:(progress.active==='gn'?TN.panel.z:FAC.panel.z),py=progress.active==='gn'?TN.roofY+1:2.5;
 for(let i=0;i<8;i++)spark(px+rand(-3,3),py+rand(-.5,.5),pz+.4,0xffd060,.3,.4,rand(-3,3),rand(1,4),rand(0,3),9);
 if(PZ.pressure>=100){PZ.pressure=40;state.hp-=PZCFG.pen;
 pzFeed('💥 ¡Reventó una válvula! −'+PZCFG.pen+' HP. La barra se purgó.','bad');
@@ -2884,6 +2943,77 @@ for(const c of CAL.cars){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);scene.
 CAL.cops=[];CAL.cars=[];$('rec').classList.add('hidden');state.cutscene=false;CAL.rec=null;}
 /* ============ MISIONES ============ */
 let panelMarker=null,exitMarker=null,cut={t:0,fired:false,done:false},cine=null,alarmTimer=null,CINE=null;
+const MX4={stage:0,nodeDone:0,nodes:[],guards:[],debris:[],vos:null,marcos:null,hp:0,chat:0,finale:0,heli:null,loadPromise:null,loading:false,model:null,modelOk:false,exit:null,fadeTimer:0};
+function mx4active(){return progress.active==='mx4';}
+function mx4SetRole(i){if(!avatars[i])return;SW=null;state.controlled=i;state.inCar=null;avatars.forEach(a=>a.obj.visible=true);avatars[i].owned[1]=true;state.weapon=1;attachWeapon(avatars[i],1);$('wname').textContent=WEAPONS[1].n;$('pjHud').textContent='🎭 '+PJ[i];$('rigChip').textContent=`${avatars[i].rig} ${avatars[i].parts}/15`;$('tFire').textContent='🔫 FUEGO';$('swOv').style.opacity='0';bars(0);}
+function mx4Say(who,text,ms=3000){state.cutscene=true;sub(who,text,ms);MX4.chat=state.t+ms/1000;}
+function mx4EndScene(){state.cutscene=false;MX4.chat=0;}
+function mx4Start(){mx4SetRole(0);state.cutscene=false;SW=null;$('swOv').style.opacity='0';bars(0);const av=avatars[0];av.obj.position.set(MARCOS_PLANT.x,0,MARCOS_PLANT.z+MARCOS_PLANT.d/2+9);av.yaw=Math.PI;av.obj.rotation.y=Math.PI;
+for(let i=0;i<3;i++){avatars[i].obj.visible=true;avatars[i].obj.position.set(MARCOS_PLANT.x+(i-1)*2,0,MARCOS_PLANT.z+MARCOS_PLANT.d/2+9);}
+state.py=0;state.vy=0;state.vx=state.vz=0;state.onGround=true;state.hp=state.hpMax=180;state.armor=80;state.stars=0;camYaw=Math.PI;
+Object.assign(MX4,{stage:0,nodeDone:0,guards:[],debris:[],vos:null,marcos:null,hp:0,chat:0,finale:0,heli:null,loading:false,model:null,modelOk:false,exit:[MARCOS_PLANT.x,MARCOS_PLANT.z+MARCOS_PLANT.d/2+2]});
+MARCOS_PLANT.collapse=false;MARCOS_PLANT.collapseT=0;MARCOS_PLANT.points.forEach((n,i)=>{n.screen.material.emissive.setHex(i===0?0x39ff9a:0x2dca97);MARCOS_PLANT.markers[i].visible=false;});
+if(!MARCOS_PLANT.built)buildMarcosPlant();mx4LoadMarcos();
+mx4Say('YAEL','«Planta nueva, cerrada a cal y canto. Calzoskis está enlazado al control central.»',3300);
+setTimeout(()=>{if(!mx4active())return;mx4Say('GAEL','«Primero limpiamos el perímetro. Vitax, adelante.»',3000);},3500);
+MX4.finale=state.t+6.8;progress.phase=1;}
+function mx4LoadMarcos(){ if(MX4.loading||MX4.modelOk)return;MX4.loading=true;
+loader.loadAsync('marcos.glb').then(g=>{if(!mx4active()){MX4.loading=false;return;}const root=g.scene;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+const box3=new THREE.Box3().setFromObject(root),size=box3.getSize(new THREE.Vector3());const h=Math.max(size.y,.01);root.scale.setScalar(1.85/h);root.position.set(0,0,0);root.visible=false;scene.add(root);MX4.model=root;MX4.modelOk=true;
+if(MX4.marcos)MX4.marcos.av.obj.visible=false;toast('🧍 Modelo marcos.glb cargado.');}).catch(()=>{MX4.loading=false;});}
+function mx4SpawnGuards(){const C={skin:0xb98a6a,shirt:0x313b46,pants:0x161c22,hair:0x161616,shoe:0x101114};
+const coords=[[-11,-7],[9,-7],[-9,5],[10,7]];MX4.guards=coords.map(([x,z],i)=>{const n=makeNPC(C,MARCOS_PLANT.x+x,MARCOS_PLANT.z+z,{cop:true,guard:true,hp:135,gun:true});n.mx4kind='guard';n.mx4Index=i;n.ccd=.7+i*.35;return n;});
+for(let i=0;i<5;i++)MARCOS_PLANT.markers[i].visible=true;}
+function mx4Interact(){const P=MARCOS_PLANT,p=avatars[state.controlled].obj.position;
+if(MX4.stage===1){toast(state.controlled===2?'Vitax: eliminá a los guardias.':'Cambiá a Vitax con [C] para despejar el perímetro.');return true;}
+if(MX4.stage===2){if(state.controlled!==1){toast('🎭 Cambiá a Yael con [C] para acceder a Calzoskis.');return true;}
+const q=P.points[0];if(Math.hypot(p.x-q.x,p.z-q.z)>4){toast('📍 Seguí el marcador de hackeo hasta el panel central.');return true;}
+if(hackOpen())return true;openHack();return true;}
+if(MX4.stage===3){if(state.controlled!==0){toast('🎭 Cambiá a Gael con [C] para el cableado.');return true;}
+const i=MX4.nodeDone,q=P.points[i];if(!q||Math.hypot(p.x-q.x,p.z-q.z)>3.2){toast('📍 Acercate al nodo de cableado marcado.');return true;}
+P.markers[i].visible=false;q.screen.material.emissive.setHex(0x39ff9a);MX4.nodeDone++;sfxBlip(820);
+if(MX4.nodeDone>=5){mx4CollapseStart();return true;}
+sub('GAEL',`«Nodo ${MX4.nodeDone} estable. Voy por el siguiente.»`,1800);return true;}
+if(MX4.stage===5){if(Math.hypot(p.x-MX4.exit[0],p.z-MX4.exit[1])<7){mx4StartBoss();return true;}toast('🚪 Corré a la salida marcada; el techo ya está cediendo.');return true;}
+return false;}
+function mx4HackDone(){if(!mx4active()||MX4.stage!==2)return;MX4.stage=3;MX4.nodeDone=0;if(state.controlled!==0)mx4SetRole(0);MARCOS_PLANT.points.forEach((n,i)=>{n.screen.material.emissive.setHex(0xffc247);MARCOS_PLANT.markers[i].visible=true;});
+if(MARCOS_PLANT.points[0])MARCOS_PLANT.points[0].screen.material.emissive.setHex(0x39ff9a);
+mx4Say('YAEL','«Calzoskis abrió el sistema de servicio. Gael, cinco puentes manuales y salimos.»',3300);}
+function mx4CollapseStart(){MX4.stage=4;MARCOS_PLANT.collapse=true;MARCOS_PLANT.collapseT=0;MARCOS_PLANT.panels.forEach((d,i)=>{d.delay=.35+(i%6)*.3;});MARCOS_PLANT.roof.forEach((d,i)=>{d.delay=.25+(i%4)*.34;});
+for(const n of MX4.guards){if(!n.dead){n.dead=true;n.t=0;n.av.obj.visible=false;}}
+for(const i of[1,2,3,4]){const n=MARCOS_PLANT.points[i];n.screen.material.emissive.setHex(0xff3030);}
+const V={skin:0x9a6f55,shirt:0x48545f,pants:0x22272d,hair:0x151719,shoe:0x0f1114};MX4.vos=makeNPC(V,MARCOS_PLANT.x+3,MARCOS_PLANT.z-2,{cop:true,hp:420,gun:true});MX4.vos.mx4kind='vos';MX4.vos.ccd=1;MX4.hp=MX4.vos.hp;
+for(let i=0;i<5;i++){const x=MARCOS_PLANT.x+rand(-13,13),z=MARCOS_PLANT.z+rand(-10,10),warn=new THREE.Mesh(new THREE.RingGeometry(1.1,1.7,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4c32,transparent:true,opacity:.65,depthWrite:false}));warn.position.set(x,.12,z);scene.add(warn);
+const chunk=new THREE.Mesh(new THREE.BoxGeometry(rand(1.2,2.6),rand(1,2),rand(1,2)),M.rubble);chunk.position.set(x,rand(10,15),z);chunk.visible=false;scene.add(chunk);MX4.debris.push({warn,chunk,x,z,t:0});}
+mx4Say('YAEL','«¡La sobrecarga está venciendo las columnas! ¡Hay un VOS bloqueando la salida!»',3100);}
+function mx4StartBoss(){MX4.stage=6;const B={skin:0xd9a37c,shirt:0x6d2028,pants:0x1d2025,hair:0x101010,shoe:0x141414};
+MX4.marcos=makeNPC(B,MARCOS_PLANT.x+5,MARCOS_PLANT.z+MARCOS_PLANT.d/2+10,{cop:true,hp:620,gun:true});MX4.marcos.mx4kind='marcos';MX4.marcos.ccd=.9;MX4.hp=MX4.marcos.hp;
+if(MX4.model){MX4.model.position.set(MARCOS_PLANT.x+5,0,MARCOS_PLANT.z+MARCOS_PLANT.d/2+10);MX4.model.visible=true;MX4.model.userData.npcRef=MX4.marcos;}
+mx4Say('MARCOS','«¡Mi planta, mi ciudad! No van a salir de acá.»',3000);}
+function mx4RescueStart(){MX4.stage=7;MX4.finale=0;if(state.controlled!==2)mx4SetRole(2);state.cutscene=true;bars(1);state.hp=state.hpMax=180;
+if(MX4.model)MX4.model.visible=false;for(const a of avatars)a.obj.visible=true;
+mx4Say('MARCOS','«Esto no termina...»',2600);setTimeout(()=>{if(!mx4active())return;
+$('flash').style.background='#101318';$('flash').style.opacity='.96';setTimeout(()=>{$('flash').style.opacity='0';if(!mx4active())return;
+const av=avatars[0];av.obj.position.set(MARCOS_PLANT.x+42,0,MARCOS_PLANT.z+18);av.yaw=-Math.PI/2;av.obj.rotation.y=av.yaw;
+avatars[1].obj.position.set(MARCOS_PLANT.x+42,0,MARCOS_PLANT.z+16);avatars[2].obj.position.set(MARCOS_PLANT.x+42,0,MARCOS_PLANT.z+20);
+MX4.heli=HELIS[0];MX4.heli.active=true;MX4.heli.g.visible=true;MX4.heli.g.position.set(MARCOS_PLANT.x+36,0,MARCOS_PLANT.z+18);MX4.heli.g.rotation.y=Math.PI/2;heliAudio(MX4.heli);
+mx4Say('VITAX','«¡Yael! ¡Gael! Helicóptero listo. ¡Suban, ahora!»',2800);MX4.stage=8;MX4.finale=state.t+4;},650);},2350);}
+function mx4Finish(){const H=MX4.heli;if(H){H.mode='path';H.path=new THREE.CatmullRomCurve3([H.g.position.clone(),new THREE.Vector3(MARCOS_PLANT.x+18,32,MARCOS_PLANT.z+34),new THREE.Vector3(MARCOS_PLANT.x-25,58,MARCOS_PLANT.z+15),new THREE.Vector3(95,72,-20)]);H.dur=13;H.u=0;}
+for(const i of[1,2]){avatars[i].obj.visible=false;if(H){avatars[i].obj.position.set(0,-2,1+i*1.1);H.g.add(avatars[i].obj);}}
+state.cutscene=false;bars(0);mx4Say('YAEL','«No mires atrás. ¡La central está colapsando!»',2400);
+setTimeout(()=>{if(!mx4active())return;const p=MARCOS_PLANT;for(const q of[[p.x,p.z],[p.x-9,p.z+4],[p.x+8,p.z-5]])explode(q[0],1,q[1],1.15,{noSecond:true,noFlash:true});
+sub('GAEL','«¡Nos sacaste de ahí, Vitax!»',3000);setTimeout(()=>{if(!mx4active())return;
+if(H){for(const i of[1,2]){H.g.remove(avatars[i].obj);avatars[i].obj.visible=true;}H.mode='leave';H.dur=18;}
+avatars[0].obj.position.set(105,0,-26);for(const i of[1,2]){avatars[i].obj.position.set(105+(i-1)*1.4,0,-28);avatars[i].obj.visible=true;}
+state.hp=state.hpMax=180;state.armor=80;state.stars=0;completeMission();},3200);},2600);}
+function mx4Cleanup(){for(const n of [...MX4.guards,MX4.vos,MX4.marcos])if(n){const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);scene.remove(n.av.obj);}
+MX4.guards=[];MX4.vos=MX4.marcos=null;if(MX4.model){scene.remove(MX4.model);MX4.model=null;}MX4.modelOk=false;
+for(const d of MX4.debris){scene.remove(d.warn);scene.remove(d.chunk);}MX4.debris=[];
+for(const i of[1,2]){if(avatars[i].obj.parent===MX4.heli?.g)scene.remove(avatars[i].obj);avatars[i].obj.visible=true;}
+if(MX4.heli){MX4.heli.mode='leave';}MX4.heli=null;MARCOS_PLANT.collapse=false;
+for(const d of[...MARCOS_PLANT.panels,...MARCOS_PLANT.roof]){d.mesh.position.copy(d.home);d.mesh.rotation.copy(d.homeRot);d.falling=false;d.vy=d.vx=d.vz=0;if(d.collider){d.collider.hx=d.collider.baseHx;d.collider.hz=d.collider.baseHz;}}
+MARCOS_PLANT.points.forEach((n,i)=>{n.screen.material.emissive.setHex(0x2dca97);MARCOS_PLANT.markers[i].visible=false;});
+state.cutscene=false;bars(0);MX4.loading=false;}
 function objective(t){const o=$('objective');if(!t){o.classList.add('hidden');return;}o.innerHTML=t;o.classList.remove('hidden');}
 const BTX={};
 function badgeTex(l,c){const k=l+c;if(BTX[k])return BTX[k];
@@ -2909,8 +3039,9 @@ startMission(best);}
 function startMission(m){progress.active=m.id;progress.phase=1;progress.wi=0;progress.cops=[];progress.timer=0;
 progress.crate=false;progress.told=false;progress.gnFloor=0;clearMarkers();
 banner(`📋 ${m.name.toUpperCase()}<br><span style="font-size:.6em">${m.desc}</span>`,4600,'#0d2a1a','#12b45c','#57ff9a');sfxBlip(880);
-if(m.id==='m0'){if(state.controlled!==0)setChar(0);enterPlant();objective('Llegá a la barra de control 🔧 y conectá los 10 cables [E]');}
-else if(m.id==='gn'){if(state.controlled!==0)setChar(0);
+if(m.id==='mx4'){mx4Start();}
+else if(m.id==='m0'){if(state.controlled!==0)setChar(0);enterPlant();objective('Llegá a la barra de control 🔧 y conectá los 10 cables [E]');}
+else if(m.id==='gn'){ if(state.controlled!==0)setChar(0);
 const av=avatars[state.controlled];av.obj.position.set(TN.x,0,TN.z+26);av.yaw=Math.PI;av.obj.rotation.y=Math.PI;
 state.py=0;state.hp=state.hpMax=140;state.armor=40;camYaw=Math.PI;
 for(const n of TN.nodes){n.done=false;n.node.material.emissive.setHex(0xffb703);n.cable.material.color.setHex(0x6a7078);n.cable.material.emissiveIntensity=0;}
@@ -2936,7 +3067,8 @@ else if(m.id==='m2'){crateObj=sprite(TX.crate,-206,1.1,-206,1.4);objective('Enco
 else if(m.id==='m3')objective('Robá una SUV del centro 🚙 y llevala al galpón 🏭');
 else if(m.id==='m4'){SHOPS.forEach(s=>{s.done=false;s.t=0;s.rv.visible=false;});objective('Visitá los 3 comercios truchos 👟📰🥖 (0/3)');}
 else if(m.id==='m5'){state.stars=5;progress.timer=60;objective('¡Sobreviví 60 segundos con 5 estrellas!');
-spawnCops(3,rand(-20,20),rand(-20,20));}}
+spawnCops(3,rand(-20,20),rand(-20,20));}
+else if(EXTRA_MISSIONS[m.id])extraMissionStart(m);}
 function enterPlant(){const av=avatars[state.controlled];
 av.obj.position.set(PLANT.x,0,PLANT.z+12);av.yaw=Math.PI;av.obj.rotation.y=Math.PI;state.py=0;camYaw=Math.PI;
 if(panelMarker)scene.remove(panelMarker);
@@ -3069,7 +3201,9 @@ helisOff();state.stars=0;police.forEach(p=>scene.remove(p.mesh));police=[];
 for(const n of progress.cops){const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);scene.remove(n.av.obj);}
 progress.cops=[];stopGM2();setRuined(false);completeMission();}});}
 function completeMission(){const m=STORY.find(x=>x.id===progress.active);if(!m)return;
+if(m.id==='mx4')mx4Cleanup();
 if(m.id==='mh')mhCleanup();
+if(EXTRA_MISSIONS[m.id]){extraMissionCleanup();gpsClear(false);}
 if(m.id==='gn'){stopGM2();gpsClear(false);$('grip').classList.add('hidden');$('stealth').classList.add('hidden');
 if(progress.gnData&&progress.gnData.mk){scene.remove(progress.gnData.mk);progress.gnData.mk=null;}}
 const prevAv=availMissions().map(x=>x.id);
@@ -3099,8 +3233,195 @@ d.chunk.visible=true;d.chunk.position.y-=42*dt;d.chunk.rotation.x+=3*dt;d.chunk.
 if(d.chunk.position.y<=.6){explode(d.x,.5,d.z,.75,{noSecond:true});
 const p=camTarget();if(Math.hypot(p.x-d.x,p.z-d.z)<3.2)hurtPlayer(16);
 scene.remove(d.warn);const c=d.chunk;setTimeout(()=>scene.remove(c),4000);DEBRIS.splice(i,1);}}}
+const EXTRA_STAGES={
+ vx1:[{type:'shootout',waves:2,label:'La caja quedó en medio del fuego'}],
+ vx2:[{type:'convoy',label:'Mantenete cerca del convoy y cubrilo'}],
+ vx3:[{type:'chase',checkpoints:[[-35,-130],[15,-170],[-20,-215]],label:'Entrá a un auto y despejá los puestos'}],
+ vx4:[{type:'arena',label:'Aguantá en la arena y armá combos'}],
+ vx5:[{type:'rooftop',target:[0,-180],label:'Juntá el último mate y resistí'}],
+ ya1:[{type:'hack',target:[-150,-100],label:'Accedé al nodo local'},{type:'cleanExtract',target:[-133,-110],label:'Esperá el barrido falso y extraete sin disparar'}],
+ ya2:[{type:'hack',target:[-150,-92],label:'Conectate a la estación de edición'},{type:'glitchCombat',waves:3,label:'Sobreviví al render y sus falsas alarmas'}],
+ ya3:[{type:'hack',target:[0,132],label:'Cloná la señal y apagá el CCTV'},{type:'timedEscape',target:[-24,105],seconds:38,label:'Escapá por los callejones antes del firewall'}],
+ ya4:[{type:'hack',target:[0,130],label:'Entrá al servidor rival'},
+ {type:'relay',target:[30,60],label:'Pantalla pública · Centro'},{type:'relay',target:[-18,-56],label:'Pantalla de la Armería'},
+ {type:'relay',target:[-150,-92],label:'Pantalla del set Calzoski'}],
+ ya5:[{type:'hack',target:[0,132],label:'Nodo A · abrir la intrusión'},{type:'hack',target:[15,132],label:'Nodo B · robar la llave zero-day'},
+ {type:'timedEscape',target:[28,60],seconds:55,alert:5,label:'Extracción bajo alerta máxima'}],
+ ga1:[{type:'wire',target:[30,60],label:'Puente comercial A'},{type:'wire',target:[-18,-56],label:'Puente comercial B'}],
+ ga2:[{type:'wire',target:[620,0],seconds:105,label:'Conectá la secuencia del Reactor 7'},{type:'timedEscape',target:[620,18],seconds:30,label:'La puerta aguanta poco: corré a la salida'}],
+ ga3:[{type:'relayCombat',target:[-80,0],label:'Subestación norte'},{type:'relayCombat',target:[0,0],label:'Subestación central'},
+ {type:'relayCombat',target:[30,60],label:'Subestación comercial'}],
+ ga4:[{type:'relay',target:[610,10],label:'Relé del pasillo A'},{type:'relay',target:[620,0],label:'Relé del pasillo B'},
+ {type:'relay',target:[630,-8],label:'Relé de ventilación'},{type:'relay',target:[620,6],label:'Instalá el detonador remoto'},
+ {type:'timedEscape',target:[620,18],seconds:28,label:'Detonación remota armada: salí del reactor'}],
+ ga5:[{type:'wire',target:[620,0],seconds:110,label:'Fase 1 · continuidad'},{type:'wire',target:[620,0],label:'Fase 2 · fusibles'},
+ {type:'wire',target:[620,0],label:'Fase 3 · protocolo de sobrecarga'},
+ {type:'timedEscape',target:[620,18],seconds:30,label:'Tablero abajo: escape cronometrado'}],
+ mx1:[{type:'wire',role:0,target:[620,0],label:'Gael · cortá la alimentación'},
+ {type:'hack',role:1,target:[0,-160],label:'Yael · abrí cámaras y compuertas'},
+ {type:'shootout',role:2,waves:1,target:[0,-160],label:'Vitax · despejá el techo'}],
+ mx2:[{type:'hack',role:1,target:[620,0],label:'Yael · hackeá la puerta del núcleo'},
+ {type:'wire',role:0,target:[620,0],label:'Gael · puenteá la energía de emergencia'},
+ {type:'hold',role:2,seconds:42,target:[620,0],label:'Vitax · contené la última oleada'}],
+ mx3:[{type:'chase',checkpoints:[[30,60],[-30,-130],[8,262]],label:'Persecución: pasá los tres controles'},
+ {type:'hack',role:1,target:[8,262],label:'Yael · hackeá los semáforos del muelle'},
+ {type:'boatExtract',role:2,target:[16,280],label:'Vitax · llegá a la baliza/lancha bajo cinco estrellas'}],
+ mx4:[{type:'marcosFinale',label:'Cinco nodos · jefe · escape nuclear'}]
+};
+function extraRole(id){return id.startsWith('mx')?2:id.startsWith('vx')?2:id.startsWith('ya')?1:0;}
+function extraCurrentStep(){const e=progress.extra;return e&&EXTRA_STAGES[e.id]?.[e.stage]||null;}
+function extraRoleName(i){return PJ[i]||'GAEL';}
+function extraSetRole(i){if(state.controlled!==i)setChar(i);const s=extraCurrentStep();if(progress.active?.startsWith('mx')&&s?.role===i){if(['shootout','hold'].includes(s.type)){avatars[i].owned[1]=true;setWeapon(1);}else setWeapon(0);}}
+function extraStageEnter(){const e=progress.extra,s=extraCurrentStep();if(!e||!s)return;
+e.timer=s.seconds||((e.id==='ga2'||e.id==='ga5')?e.deadline||0:0);if(s.seconds)e.deadline=s.seconds;e.wave=0;e.triggered=false;e.combo=0;e.comboTimer=0;e.pickupUsed=false;
+progress.phase=e.stage+1;
+if(s.type==='shootout'){e.waveMax=s.waves||1;extraSpawnWave(3+s.waves,[...(s.target||[0,0])]);}
+if(s.type==='glitchCombat'){e.waveMax=s.waves||3;extraSpawnWave(3,[...(s.target||[0,0])]);e.glitch=0;}
+if(s.type==='convoy'){e.timer=58;e.route=[ [150,150],[125,122],[90,92],[58,68],[30,60] ];e.routeIndex=1;
+e.convoy=makeCar(150,150,Math.PI,'suv',0x2475db);e.convoy.ai=false;e.convoy.missionProtected=true;e.convoy.hp=900;e.nextWave=13;extraSpawnWave(3,[150,150]);}
+if(s.type==='chase'){e.checkpoints=s.checkpoints.map(p=>p.slice());e.cp=0;e.triggered=false;e.waveMax=0;if(e.id==='mx3')state.stars=5;}
+if(s.type==='arena'){e.timer=75;e.waveMax=99;extraSpawnWave(4,[0,0]);}
+if(s.type==='rooftop'){e.timer=30;state.stars=4;state.mates=9;state.mateOn=false;state.mateT=0;
+e.pickup=sprite(TX.mate,TN.x-3,TN.roofY+1.25,TN.z-4,1.25);extraSpawnWave(3,s.target||[TN.x,TN.z]);}
+if(s.type==='hold'){e.timer=s.seconds||42;e.waveMax=99;extraSpawnWave(4,s.target||[0,0]);}
+if(s.type==='relayCombat'){e.waitingClear=false;}
+if(s.type==='timedEscape'&&s.alert){state.stars=s.alert;}
+if(s.target&&Math.abs(s.target[0])<=236&&s.target[1]>=-236&&s.target[1]<=400)gpsSet(s.target[0],s.target[1],true);
+}
+function extraSpawnWave(n,at){progress.cops=[];spawnCops(n,at[0],at[1]);if(progress.extra?.id==='vx5')for(const c of progress.cops)c.av.obj.position.y=TN.roofY;}
+function extraAdvance(message){const e=progress.extra;if(!e)return;
+if(message)toast(message);e.stage++;if(e.stage>=EXTRA_STAGES[e.id].length){completeMission();return;}
+const s=EXTRA_STAGES[e.id][e.stage];if(s.role!==undefined)extraSetRole(s.role);extraStageEnter();}
+function extraHackComplete(){if(mx4active()&&MX4.stage===2){mx4HackDone();return;}const e=progress.extra;if(!e||!e.hacking)return;e.hacking=false;
+if(e.id==='ya2'){renderer.domElement.style.filter='hue-rotate(100deg) contrast(1.4)';$('objective').style.textShadow='2px 0 #ff3d7f,-2px 0 #59d8ff';}
+if(e.id==='ya5'&&e.stage===1){state.stars=5;state.wantedDecay=0;}
+extraAdvance(e.id==='ya2'?'⚠ El render tomó el HUD. No dejes que te encierre.':'🖥 Nodo comprometido.');}
+function extraPuzzleComplete(){extraAdvance('🔌 Secuencia aceptada.');}
+function extraMissionInteract(){const e=progress.extra,s=extraCurrentStep();if(!e||!s)return false;
+if(s.type==='drive'||s.type==='arena'||s.type==='rooftop'||s.type==='convoy'||s.type==='hold'||s.type==='cleanExtract'||s.type==='timedEscape'||s.type==='boatExtract')return false;
+if(state.inCar)return false;
+if(s.role!==undefined&&state.controlled!==s.role){toast(`🎭 Cambiá a ${extraRoleName(s.role)} con [C] para este paso`);return true;}
+const t=s.target||[avatars[state.controlled].obj.position.x,avatars[state.controlled].obj.position.z],p=avatars[state.controlled].obj.position;
+if(Math.hypot(p.x-t[0],p.z-t[1])>4){toast('📍 Acercate al objetivo marcado');return true;}
+if(s.type==='hack'){e.hacking=true;openHack();return true;}
+if(s.type==='wire'){const cfg=e.id==='ga1'?PZ_ROOF:PZ_PLANT;openPuzzle({...cfg,title:'🔌 '+s.label.toUpperCase(),sub:'Operación '+EXTRA_MISSIONS[e.id].name,feed:'Conectá la secuencia para completar esta fase.',onSolve:extraPuzzleComplete});return true;}
+if(s.type==='relay'){if(e.id==='ya4'){const msgs=['CHAT: “caldruki.png ahora incluye subtítulos automáticos.”','CHAT: “servidor rival reiniciado por motivos de cringe.”','CHAT: “subasta cerrada; el chat ganó por goleada.”'];sub('CHAT',msgs[Math.min(e.stage-1,msgs.length-1)],3600);}
+extraAdvance(s.type==='relayCombat'?'Relé apagado. La patrulla perdió visión.':'Nodo intervenido.');return true;}
+if(s.type==='relayCombat'){if(e.waitingClear)return true;e.waitingClear=true;extraSpawnWave(2,t);state.stars=Math.max(0,state.stars-1);sub('GAEL','«Subestación ciega. Siguiente relé.»',2200);return true;}
+return false;}
+function extraMissionNoFire(){return progress.extra&&['ya1','ga1'].includes(progress.extra.id);}
+function extraMissionCleanup(){const e=progress.extra;if(!e)return;
+renderer.domElement.style.filter='';$('objective').style.textShadow='';$('alarm').style.opacity='0';
+if(e.pickup){scene.remove(e.pickup);e.pickup=null;}
+if(e.convoy){scene.remove(e.convoy.mesh);const i=cars.indexOf(e.convoy);if(i>=0)cars.splice(i,1);for(let j=CIRC.length-1;j>=0;j--)if(CIRC[j].car===e.convoy)CIRC.splice(j,1);}
+if(e.id==='vx5'&&TN.onRoof){TN.onRoof=false;avatars[state.controlled].obj.position.y=0;state.py=0;state.vy=0;}
+if(e.marker){scene.remove(e.marker);e.marker=null;}gpsClear(false);progress.extra=null;}
+function extraMissionStart(m){const id=m.id,role=extraRole(id);extraSetRole(role);state.vx=state.vz=state.vy=0;state.onGround=true;
+const v=avatars[state.controlled];v.owned[1]=true;setWeapon(id.startsWith('vx')||id==='mx1'||id==='mx2'||id==='mx3'?1:0);
+progress.extra={id,stage:0,timer:0,wave:0,combo:0,deadline:id==='ya5'?100:id==='ga4'?85:0};const s=EXTRA_STAGES[id][0];if(s.role!==undefined)extraSetRole(s.role);
+if(id==='ya1'||id==='ga1')setWeapon(0);
+if(id==='vx1')state.stars=2;if(id==='vx2')state.stars=3;if(id==='vx3')state.stars=3;
+if(id==='ya1'||id==='ya3')state.stars=0;
+if(['ga2','ga4','ga5','mx1','mx2'].includes(id)){const active=avatars[state.controlled];active.obj.position.set(PLANT.x,0,PLANT.z+12);active.yaw=Math.PI;active.obj.rotation.y=Math.PI;state.py=0;camYaw=Math.PI;}
+if(id==='vx5'){const active=avatars[state.controlled];TN.inside=false;TN.onRoof=true;active.obj.position.set(TN.x-8,TN.roofY,TN.z-8);state.py=TN.roofY;state.vy=0;camDist=8;}
+gpsClear(false);extraStageEnter();objective('');}
+function extraMissionUpdate(dt,p){const e=progress.extra,s=extraCurrentStep();if(!e||!s)return;const pos=camTarget();
+if(s.role!==undefined&&state.controlled!==s.role){objective(`🎭 Relevo: cambiá a ${extraRoleName(s.role)} con [C]`);$('hintG').classList.add('hidden');return;}
+if(['ya5','vx5','mx3'].includes(e.id)){state.stars=e.id==='vx5'?4:5;state.wantedDecay=0;}
+if(e.id==='ya5'){e.deadline-=dt;if(e.deadline<=0)state.hp-=14*dt;}
+if(e.id==='ga4'&&e.deadline>0){e.deadline-=dt;if(e.deadline<=0&&!e.alert){e.alert=true;state.stars=3;spawnCops(3,p.x,p.z);sub('ALARMA','Relés detectados. ¡Detonador y salida, ya!',3000);}}
+$('hintG').classList.add('hidden');
+if(s.type==='shootout'||s.type==='glitchCombat'){
+if(s.type==='glitchCombat'){e.glitch+=dt;if(e.glitch>1.7){e.glitch=0;const lines=['RENDER: 99%','CAM-02: SEÑAL PERDIDA','HUD: ¿QUIÉN EDITÓ ESTO?','FALSA ALARMA — SECTOR 4'];e.glitchLine=lines[(Math.random()*lines.length)|0];}}
+const alive=progress.cops.filter(n=>!n.dead).length;
+objective(s.type==='glitchCombat'?`🎥 ${Math.max(0,e.waveMax-e.wave)}ª oleada · ${alive} rivales · ${e.glitchLine||'HUD INTERVENIDO'}`:`${s.label} · oleada ${e.wave+1}/${e.waveMax} · quedan ${alive}${e.id==='vx1'?' · CTRL cobertura / 1 puños / 2 fierro':''}`);
+if(!alive){if(e.wave+1<e.waveMax){e.wave++;if(s.type==='glitchCombat')renderer.domElement.style.filter=e.wave%2?'hue-rotate(100deg) contrast(1.4)':'invert(.12)';
+state.fireCd=Math.max(state.fireCd,1.5);toast('🔄 ¡Recarga dramática!');extraSpawnWave(3+e.wave,s.target||p.toArray().filter((_,i)=>i!==1));}
+else{if(s.type==='glitchCombat')renderer.domElement.style.filter='';extraAdvance('✅ Zona despejada.');}}return;}
+if(s.type==='convoy'){
+const c=e.convoy;if(!c){completeMission();return;}e.timer-=dt;e.nextWave-=dt;
+const wp=e.route[e.routeIndex],dx=wp[0]-c.mesh.position.x,dz=wp[1]-c.mesh.position.z,d=Math.hypot(dx,dz);
+if(d<3){if(e.routeIndex<e.route.length-1)e.routeIndex++;else e.routeIndex=e.route.length-1;}
+else{c.heading=Math.atan2(dx,dz);c.speed=Math.min(5,d);c.mesh.position.x+=dx/d*c.speed*dt;c.mesh.position.z+=dz/d*c.speed*dt;c.mesh.rotation.y=c.heading;for(const w of c.wheels)w.rotation.x+=c.speed*dt*2.2;}
+if(e.nextWave<=0&&e.wave<2&&!progress.cops.some(n=>!n.dead)){e.wave++;e.nextWave=15;state.fireCd=Math.max(state.fireCd,1.8);toast('🔄 Convoy en recarga dramática: cubrilo.');extraSpawnWave(3+e.wave,[c.mesh.position.x+rand(-8,8),c.mesh.position.z+rand(-8,8)]);}
+objective(`🚙 ${s.label} · tramo ${Math.min(e.routeIndex+1,e.route.length)}/${e.route.length} · ${Math.ceil(e.timer)}s · convoy intacto`);
+if(e.timer<=0&&!progress.cops.some(n=>!n.dead)){extraAdvance('🚙 Convoy asegurado.');}return;}
+if(s.type==='chase'){
+if(!state.inCar){objective('🚗 Robá un auto con [E] para seguir la persecución');return;}
+const cp=e.checkpoints[e.cp];if(!e.triggered){const d=Math.hypot(pos.x-cp[0],pos.z-cp[1]);objective(`🚗 CONTROL ${e.cp+1}/${e.checkpoints.length} · ${Math.round(d)} m · atravesá el puesto`);
+if(d<15){e.triggered=true;extraSpawnWave(2+e.cp,cp);state.stars=Math.max(state.stars,3);sub('PUESTO', ['PAPELES POR FAVOR (no aceptamos impresos)','PARE · SIGA · HAGA UN MATE','SALIDA: POR LA ENTRADA'][e.cp%3],2500);}}
+else{const alive=progress.cops.filter(n=>!n.dead).length;objective(`🚓 Control ${e.cp+1}: despejá la patrulla · ${alive} restantes`);
+if(!alive){e.cp++;e.triggered=false;if(e.cp>=e.checkpoints.length){if(e.id==='mx3'){extraAdvance('🚦 Llegaste al muelle CGI.');}else extraAdvance('🏁 ¡Persecución completada!');return;}}}return;}
+if(s.type==='arena'||s.type==='hold'||s.type==='rooftop'){
+e.timer-=dt;const alive=progress.cops.filter(n=>!n.dead).length;
+for(const n of progress.cops)if(n.dead&&!n._comboCounted){n._comboCounted=true;e.combo++;e.comboTimer=3;}
+e.comboTimer=Math.max(0,e.comboTimer-dt);if(e.comboTimer===0)e.combo=0;
+if(s.type==='rooftop'&&e.pickup&&!e.pickupUsed){e.pickup.position.y=TN.roofY+1.25+Math.sin(state.t*4)*.15;if(Math.hypot(p.x-e.pickup.position.x,p.z-e.pickup.position.z)<1.8){e.pickupUsed=true;e.mateActivated=true;scene.remove(e.pickup);e.pickup=null;state.mates=10;supreme();}}
+if(!alive&&e.timer>0){e.wave++;if(e.wave<10)extraSpawnWave(s.type==='arena'?3:4,s.target||(e.id==='vx4'?[0,0]:[0,140]));}
+const tag=e.combo?` · COMBO x${e.combo}`:'';
+objective(`${s.label} · ${Math.max(0,Math.ceil(e.timer))}s · ${alive} hostiles${tag}`);
+if(e.timer<=0&&alive===0&&(s.type!=='rooftop'||e.mateActivated)){ extraAdvance(s.type==='rooftop'?'🧉 Mate Supremo al límite: sobreviviste.':'💥 Tiempo!');}return;}
+if(s.type==='hack'||s.type==='wire'){
+if(s.type==='wire'&&(e.id==='ga2'||e.id==='ga5')&&e.deadline>0){e.deadline-=dt;e.timer=e.deadline;if(e.deadline<=0)state.hp-=18*dt;}
+const d=Math.hypot(p.x-s.target[0],p.z-s.target[1]),clock=e.id==='ya5'?` · intrusión ${Math.ceil(e.deadline)}s`:((e.id==='ga2'||e.id==='ga5')?` · presión ${Math.ceil(e.deadline)}s`:'' );objective(`${s.label} · ${Math.round(d)} m${clock} · ${d<4?'presioná [E]':'acercate al nodo'}`);
+if(d<4){$('hintG').textContent='Presioná [E] — '+(s.type==='hack'?'Iniciar hackeo':'Abrir tablero de cables');$('hintG').classList.remove('hidden');}return;}
+if(s.type==='relay'||s.type==='relayCombat'){
+const d=Math.hypot(p.x-s.target[0],p.z-s.target[1]);
+if(s.type==='relayCombat'&&e.waitingClear){const alive=progress.cops.filter(n=>!n.dead).length;objective(`${s.label} · limpiá la patrulla (${alive})`);if(!alive){e.waitingClear=false;extraAdvance('Relé aislado: patrulla sin cámaras.');}return;}
+objective(`${s.label} · ${Math.round(d)} m${e.id==='ga4'?` · sigilo ${Math.ceil(Math.max(0,e.deadline))}s`:''}`);if(d<4){$('hintG').textContent='Presioná [E] — '+(s.type==='relayCombat'?'Sabotear subestación':'Intervenir nodo');$('hintG').classList.remove('hidden');}return;}
+if(s.type==='cleanExtract'){
+if(!e.armed){e.timer+=dt;if(e.timer>8){e.armed=true;sub('RED LOCAL','Falsa alarma. El pasillo quedó limpio; extracción habilitada.',3200);}}
+const d=Math.hypot(p.x-s.target[0],p.z-s.target[1]);objective(e.armed?`🫥 Extracción limpia · ${Math.round(d)} m`:`⚠ Falsa alarma: quedate en sombra ${Math.ceil(8-e.timer)}s`);
+$('alarm').style.opacity=e.armed?'0':String(.1+.08*Math.sin(state.t*12));if(e.armed&&d<4)extraAdvance('🫥 Extracción limpia, sin alertas.');return;}
+if(s.type==='timedEscape'){
+if(e.timer>0)e.timer-=dt;const d=Math.hypot(p.x-s.target[0],p.z-s.target[1]);objective(`${s.label} · ${Math.ceil(e.timer)}s${e.id==='ya5'?` / intrusión ${Math.ceil(e.deadline)}s`:''} · ${Math.round(d)} m`);
+if(e.timer<=0)state.hp-=20*dt;if(d<5)extraAdvance('🏃 Saliste dentro de la ventana.');return;}
+if(s.type==='boatExtract'){
+const d=Math.hypot(pos.x-s.target[0],pos.z-s.target[1]);objective(`🚤 ${s.label} · baliza a ${Math.round(d)} m`);if(d<19&&(state.inCar||state.swim))extraAdvance('🚤 Extracción CGI confirmada.');return;}
+}
+function mx4CollapseUpdate(dt){const P=MARCOS_PLANT;if(!P.collapse)return;P.collapseT+=dt;
+for(const d of[...P.panels,...P.roof]){if(d.falling){d.vy-=15*dt;d.mesh.position.y+=d.vy*dt;d.mesh.position.x+=d.vx*dt;d.mesh.position.z+=d.vz*dt;d.mesh.rotation.x+=d.rx*dt;d.mesh.rotation.z+=d.rz*dt;
+if(d.collider){d.collider.hx=0;d.collider.hz=0;}
+if(d.mesh.position.y<.7){d.mesh.position.y=.7;d.falling=false;d.vy=0;impactFx(d.mesh.position,new THREE.Vector3(0,1,0),true);const p=camTarget();if(Math.hypot(p.x-d.mesh.position.x,p.z-d.mesh.position.z)<3.2)hurtPlayer(11);}}
+else if(d.delay>=0){d.delay-=dt;if(d.delay<=0){d.falling=true;d.vy=0;d.vx=rand(-.45,.45);d.vz=rand(-.45,.45);d.rx=rand(-.35,.35);d.rz=rand(-.4,.4);if(d.collider){d.collider.hx=0;d.collider.hz=0;}
+if(Math.random()<.42){const x=d.mesh.position.x,z=d.mesh.position.z,warn=new THREE.Mesh(new THREE.RingGeometry(1.15,1.7,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4b32,transparent:true,opacity:.5,depthWrite:false}));warn.position.set(x,.13,z);scene.add(warn);setTimeout(()=>scene.remove(warn),850);}}}}}
+for(let i=MX4.debris.length-1;i>=0;i--){const d=MX4.debris[i];d.t+=dt;if(d.t<.85){d.warn.material.opacity=.45+Math.sin(d.t*18)*.2;continue;}
+d.chunk.visible=true;d.chunk.position.y-=12*dt;d.chunk.rotation.x+=1.7*dt;d.chunk.rotation.z+=1.2*dt;if(d.chunk.position.y<=.65){d.chunk.position.y=.65;impactFx(d.chunk.position,new THREE.Vector3(0,1,0),true);const p=camTarget();if(Math.hypot(p.x-d.x,p.z-d.z)<2.6)hurtPlayer(13);scene.remove(d.warn);MX4.debris.splice(i,1);}}}
+function mx4Update(dt,p){const P=MARCOS_PLANT;mx4CollapseUpdate(dt);
+if(MX4.chat&&state.t>=MX4.chat){mx4EndScene();}
+// Allies keep close to the active character so the whole crew stays together.
+if(MX4.stage>0&&MX4.stage<8){const leader=avatars[state.controlled].obj.position;
+for(let i=0;i<3;i++){if(i===state.controlled)continue;const a=avatars[i],angle=i*2.1+state.t*.16,tx=leader.x+Math.cos(angle)*2.3,tz=leader.z+Math.sin(angle)*2.3;
+if(Math.hypot(a.obj.position.x-tx,a.obj.position.z-tz)>3.2){a.obj.position.x+=(tx-a.obj.position.x)*Math.min(1,dt*2.1);a.obj.position.z+=(tz-a.obj.position.z)*Math.min(1,dt*2.1);a.obj.rotation.y=Math.atan2(tx-a.obj.position.x,tz-a.obj.position.z);}}}
+if(MX4.stage===0){objective('☢ Planta de Marcos · Vitax despeja el perímetro. [C] para cambiar de personaje');if(state.t>=MX4.finale){MX4.stage=1;mx4SpawnGuards();if(state.controlled!==2)mx4SetRole(2);mx4Say('VITAX','«Perímetro asegurado. Voy por los guardias.»',2100);}return;}
+if(MX4.stage===1){const alive=MX4.guards.filter(n=>!n.dead).length;objective(`Vitax · eliminá a los guardias: ${alive} restantes`);
+if(alive===0){MX4.stage=2;if(state.controlled!==1)mx4SetRole(1);mx4Say('YAEL','«Estoy en Calzoskis. Acercate al panel y voy a abrir el acceso.»',3000);}return;}
+if(MX4.stage===2){const q=P.points[0],d=Math.hypot(p.x-q.x,p.z-q.z);objective(d<5?'🖥 [E] — Yael hackea Calzoskis':'Yael · seguí el marcador hasta Calzoskis');
+for(let i=0;i<P.markers.length;i++){const m=P.markers[i],pt=P.points[i];m.visible=i===0;m.position.y=2.4+Math.sin(state.t*4)*.2;}
+$('hintG').classList.toggle('hidden',d>5);if(d<=5)$('hintG').textContent='Presiona [E] — hackear Calzoskis';return;}
+if(MX4.stage===3){const idx=MX4.nodeDone,q=P.points[idx],d=q?Math.hypot(p.x-q.x,p.z-q.z):999;
+objective(`Gael · cableado ${MX4.nodeDone+1}/5${d<4?' · presioná [E] para conectar':''}`);
+for(let i=0;i<P.markers.length;i++){P.markers[i].visible=i===idx;P.markers[i].position.y=2.4+Math.sin(state.t*4)*.2;}
+$('hintG').classList.toggle('hidden',d>3.2);if(d<=3.2)$('hintG').textContent=`Presiona [E] — cableado ${idx+1}/5`;return;}
+if(MX4.stage===4){const n=MX4.vos;if(n&&!n.dead){const target=avatars[state.controlled].obj.position;n.tx=target.x;n.tz=target.z;MX4.hp=n.hp;
+if(MX4.model){MX4.model.position.copy(n.av.obj.position);MX4.model.visible=false;}
+const d=n.av.obj.position.distanceTo(avatars[state.controlled].obj.position);if(d<8&&Math.random()<dt*.8)hurtPlayer(7*dt);}
+const left=n&&!n.dead?Math.ceil(n.hp):0;objective(`¡VOS · soldado avanzado! Salud ${left} · despejá la salida`);
+if(n&&n.dead){MX4.stage=5;MX4.finale=state.t+24;MX4.exit=[P.x,P.z+P.d/2+3];for(const m of P.markers)m.visible=false;mx4Say('GAEL','«El VOS cayó. ¡La planta se viene abajo; corran a la salida!»',2700);}return;}
+if(MX4.stage===5){P.collapseT+=dt;objective(`🚨 ¡ESCAPEN DE LA PLANTA! · ${Math.max(0,Math.ceil(MX4.finale-state.t))}s · lleguen a la puerta`);
+if(Math.hypot(p.x-MX4.exit[0],p.z-MX4.exit[1])<7){mx4StartBoss();return;}
+if(state.t>=MX4.finale){hurtPlayer(8*dt);if(state.hp<=0){state.hp=75;mx4StartBoss();}}return;}
+if(MX4.stage===6){const n=MX4.marcos;if(n&&!n.dead){n.tx=avatars[state.controlled].obj.position.x;n.tz=avatars[state.controlled].obj.position.z;MX4.hp=n.hp;
+if(MX4.model){MX4.model.position.copy(n.av.obj.position);MX4.model.rotation.y=n.av.obj.rotation.y;MX4.model.userData.npcRef=n;MX4.model.visible=true;}
+if(n.av.obj.position.distanceTo(avatars[state.controlled].obj.position)<7&&Math.random()<dt*.65)hurtPlayer(6*dt);}
+objective(`JEFE FINAL · MARCOS · ${Math.max(0,Math.ceil(n&&!n.dead?n.hp:0))} de salud`);
+if(n&&n.dead){MX4.stage=7;mx4RescueStart();}return;}
+if(MX4.stage===7){objective('Marcos cae. Una última detonación sacude la planta…');return;}
+if(MX4.stage===8){objective('Vitax llegó en helicóptero. ¡Yael y Gael, arriba!');
+if(MX4.heli&&MX4.heli.mode!=='path'&&MX4.finale===0){MX4.finale=state.t+1;}
+if(MX4.finale&&state.t>MX4.finale){MX4.finale=0;mx4Finish();}return;}}
 function updateMission(dt){
-if(RACE.on){$('hintM').classList.add('hidden');return;}
+if(RACE.on){ $('hintM').classList.add('hidden');return;}
 if(!progress.active){const p=avatars[state.controlled].obj.position;let best=null,bd=1e9;
 for(const m of missionList()){const d=Math.hypot(p.x-m.pos[0],p.z-m.pos[1]);if(d<bd){bd=d;best=m;}
 if(d<30&&!progress.toldSet.has(m.id)){progress.toldSet.add(m.id);toast('❗ '+m.name+' — '+m.where);}}
@@ -3110,6 +3431,8 @@ for(const k of missionMarkers){k.s.position.y=3.6+Math.sin(state.t*3)*.22;k.s.vi
 return;}
 $('hintM').classList.add('hidden');
 const id=progress.active,p=avatars[state.controlled].obj.position;
+if(EXTRA_MISSIONS[id]){extraMissionUpdate(dt,p);return;}
+if(id==='mx4'){mx4Update(dt,p);return;}
 if(id==='mh'){mhUpdate(dt,p);return;}
 if(id==='gn'){gnUpdate(dt,p);return;}
 if(id==='m0'){
@@ -3290,7 +3613,7 @@ if(HACKPIC.url){fb.style.display='none';img.style.display='block';img.onerror=hp
 const w=$('hackPic');w.classList.remove('hidden');
 const fr=w.querySelector('.hp-frame');fr.style.animation='none';void fr.offsetWidth;fr.style.animation='';
 sfxBlip(300);setTimeout(()=>sfxBlip(1500),120);setTimeout(()=>sfxBlip(900),260);}
-function closeHackPic(){if($('hackPic').classList.contains('hidden'))return;$('hackPic').classList.add('hidden');mhAfterHack();}
+function closeHackPic(){if($('hackPic').classList.contains('hidden'))return;$('hackPic').classList.add('hidden');mhAfterHack();extraHackComplete();}
 $('hpClose').onclick=closeHackPic;
 const HK={round:0,items:[],slots:[],done:0,k:1,locked:false,logI:null,tok:0};
 function hackOpen(){return!$('hack').classList.contains('hidden')||!$('hackPic').classList.contains('hidden');}
@@ -3417,8 +3740,14 @@ if(state.inCar){av.obj.visible=false;const c=state.inCar;c.ai=false;
 const thr=(keys.KeyW?1:0)+(isMobile?-joyVec.y:0)-(keys.KeyS?1:0);
 const str=(keys.KeyD?1:0)-(keys.KeyA?1:0)+(isMobile?joyVec.x:0);
 const max=(c.kind==='suv'?24:c.kind==='sedan'?26:19)*(state.mateOn?1.3:1)*(c.escape?1.18:1);
-c.speed=clamp(c.speed+thr*14*dt,-8,max);c.speed*=1-dt*.6;
-c.heading+=str*dt*clamp(Math.abs(c.speed)*.14,0,1.4)*Math.sign(c.speed||1);
+// Motor, resistencia aerodinámica y frenado: velocidad expresada en unidades/segundo.
+const opposing=thr!==0&&Math.abs(c.speed)>.5&&Math.sign(thr)!==Math.sign(c.speed);
+if(thr)c.speed+=thr*(opposing?11:(thr<0?5.5:8))*dt;
+else c.speed-=Math.sign(c.speed)*Math.min(Math.abs(c.speed),(.35+c.speed*c.speed*.006)*dt);
+c.speed-=Math.sign(c.speed)*Math.min(Math.abs(c.speed),Math.abs(c.speed)*.035*dt);
+c.speed=clamp(c.speed,-8,max);
+const steerGrip=clamp(Math.abs(c.speed)/7,0,1)*(world.wet>.5?.72:1);
+c.heading+=str*dt*clamp(Math.abs(c.speed)*.105,0,1.15)*Math.sign(c.speed||1)*steerGrip;
 c.mesh.position.x+=Math.sin(c.heading)*c.speed*dt;c.mesh.position.z+=Math.cos(c.heading)*c.speed*dt;
 c.mesh.rotation.y=c.heading;for(const w of c.wheels)w.rotation.x+=c.speed*dt*2.2;
 carCollide(c);state.moveAmt=0;c.smokeT-=dt;
@@ -3428,6 +3757,7 @@ c.mesh.position.z-Math.cos(c.heading)*1.4-s*Math.sin(c.heading),0xcfcfcf,.7,.8,.
 for(const n of npcs){if(!n.dead&&!n.guard&&Math.hypot(n.av.obj.position.x-c.mesh.position.x,n.av.obj.position.z-c.mesh.position.z)<1.9&&Math.abs(c.speed)>6){
 n.dead=true;n.t=0;if(!n.worker){state.stars=clamp(state.stars+1,0,5);state.money+=100;state.wantedDecay=0;}
 bloodFx(n.av.obj.position.clone().add(new THREE.Vector3(0,1,0)));state.shake=.4;toast('💀 atropellado +$100');}}
+if(fireHeld&&!shopOpen&&state.weapon>0)attack();
 return;}
 av.obj.visible=true;
 let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0),mz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
@@ -3435,23 +3765,28 @@ if(isMobile){mx=joyVec.x;mz=-joyVec.y;}
 const mv=Math.hypot(mx,mz);state.moveAmt=Math.min(mv,1);
 state.crouch=isMobile?state.crouch:!!(keys.ControlLeft||keys.ControlRight);
 state.swim=inSea(av.obj.position.x,av.obj.position.z)&&!TN.inside&&!TN.onRoof;
-if(jumpQ&&state.onGround&&!state.crouch&&!state.swim){state.vy=6.6;state.onGround=false;
+if(jumpQ&&state.onGround&&!state.crouch&&!state.swim){state.vy=5.2;state.onGround=false;
 for(let i=0;i<4;i++)smoke(av.obj.position.x+rand(-.3,.3),.1,av.obj.position.z+rand(-.3,.3),0xb9a888,.4,.45,.6,-.2);}
 jumpQ=false;
-if(!TN.inside&&!TN.onRoof){state.vy-=20*dt;state.py+=state.vy*dt;
-const gy=state.swim?-.55:(av.obj.position.z>BEACH.z0&&av.obj.position.z<BEACH.sea?-(av.obj.position.z-BEACH.z0)*.03:0);
+if(!TN.inside&&!TN.onRoof){const gy=state.swim?-.55:(av.obj.position.z>BEACH.z0&&av.obj.position.z<BEACH.sea?-(av.obj.position.z-BEACH.z0)*.03:0);
+if(!state.swim){state.vy=Math.max(-55,state.vy-9.81*dt);state.py+=state.vy*dt;}
 if(state.py<=gy){if(!state.onGround&&state.vy<-4){
 for(let i=0;i<7;i++)smoke(av.obj.position.x+rand(-.4,.4),.1,av.obj.position.z+rand(-.4,.4),0xb9a888,.55,.55,.5,-.2);
 state.shake=Math.max(state.shake,.12);}
 state.py=gy;state.vy=0;state.onGround=true;}
-if(state.swim){state.py=-.55+Math.sin(state.t*2)*.12;state.onGround=true;}}
+if(state.swim){state.py=-.55+Math.sin(state.t*2)*.12;state.vy=0;state.onGround=true;}}
 const running=!!((keys.ShiftLeft||keys.ShiftRight||state.runToggle||(RACE.on&&RACE.state==='go'))&&mv>.1&&!state.crouch&&!state.swim);
 state.sprinting=running;if(running)state.fov=Math.max(state.fov,.7);
 const sp=(state.swim?3.2:state.crouch?2.3:4.7*(running?1.75:1))*(state.mateOn?1.4:1)*((RACE.on&&RACE.stun>0)?.4:1)*(world.wet>.5?.94:1);
 const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
-if(mv>.01){const dx=(rx*mx+fx*mz)/mv,dz=(rz*mx+fz*mz)/mv;
-av.obj.position.x+=dx*sp*dt*Math.min(mv,1);av.obj.position.z+=dz*sp*dt*Math.min(mv,1);
-const want=Math.atan2(dx,dz);let diff=want-av.yaw;
+const dx=mv>.01?(rx*mx+fx*mz)/mv:0,dz=mv>.01?(rz*mx+fz*mz)/mv:0;
+const inputScale=Math.min(mv,1),targetX=dx*sp*inputScale,targetZ=dz*sp*inputScale;
+let ax=targetX-state.vx,az=targetZ-state.vz;
+if(mv>.01){const grip=(world.wet>.5?.72:1)*(state.onGround?1:.25),accel=(running?19:25)*grip,change=Math.hypot(ax,az),limit=accel*dt;
+if(change>limit){ax*=limit/change;az*=limit/change;}state.vx+=ax;state.vz+=az;}
+else{const friction=state.onGround?(world.wet>.5?3.2:8.5):.35,keep=Math.exp(-friction*dt);state.vx*=keep;state.vz*=keep;}
+av.obj.position.x+=state.vx*dt;av.obj.position.z+=state.vz*dt;
+if(mv>.01){const want=Math.atan2(dx,dz);let diff=want-av.yaw;
 while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
 av.yaw+=diff*Math.min(1,dt*10);av.obj.rotation.y=av.yaw;
 state.stepT-=dt;
@@ -3460,8 +3795,9 @@ const f=inForest(av.obj.position.x,av.obj.position.z);
 if(world.wet>.4){ringFx(av.obj.position.x,.06,av.obj.position.z,.8,.3);smoke(av.obj.position.x,.08,av.obj.position.z,0x9fb4c4,.25,.3,.5,-.2);}
 else smoke(av.obj.position.x-Math.sin(av.yaw)*.3,.08,av.obj.position.z-Math.cos(av.yaw)*.3,f?0x5d7a44:0xaa9a80,.3,.35,.4,-.1);}
 if(state.swim&&Math.random()<dt*8)ringFx(av.obj.position.x,.06,av.obj.position.z,1.2,.5);}
-if(!TN.inside&&!TN.onRoof){const[px,pz]=collide(av.obj.position.x,av.obj.position.z,.45);
-av.obj.position.x=px;av.obj.position.z=clamp(pz,-244,410);}
+if(!TN.inside&&!TN.onRoof){const intendedX=av.obj.position.x,intendedZ=av.obj.position.z,[px,pz]=collide(intendedX,intendedZ,.45);
+if(Math.abs(px-intendedX)>.001)state.vx=0;if(Math.abs(pz-intendedZ)>.001)state.vz=0;
+av.obj.position.x=px;const boundedZ=clamp(pz,-244,410);if(boundedZ!==pz)state.vz=0;av.obj.position.z=boundedZ;}
 tnConstrain();
 poseAvatar(av,dt,state.t,{move:mv*(running?1.3:1),armed:state.weapon>0,aim:state.aim,crouch:state.crouch,swim:state.swim,
 noBob:true,force:inPlant(av.obj.position.x,av.obj.position.z)||TN.inside||TN.onRoof});
@@ -3470,12 +3806,12 @@ if(fireHeld&&!shopOpen)attack();}
 function tryCar(){if(state.cutscene||RACE.on||DEATH.on)return;
 if(inPlant(camTarget().x,camTarget().z)||TN.inside||TN.onRoof)return;
 if(state.inCar){const c=state.inCar;state.inCar=null;const av=avatars[state.controlled];
-av.obj.position.set(c.mesh.position.x+2.4,0,c.mesh.position.z);state.py=0;av.obj.visible=true;return;}
+av.obj.position.set(c.mesh.position.x+2.4,0,c.mesh.position.z);state.py=0;state.vx=state.vz=state.vy=0;state.onGround=true;av.obj.visible=true;return;}
 let best=null,bd=3.8;
-for(const c of cars){if(c.dead||!c.mesh.visible)continue;
+for(const c of cars){if(c.dead||c.missionProtected||!c.mesh.visible)continue;
 const d=Math.hypot(c.mesh.position.x-camTarget().x,c.mesh.position.z-camTarget().z);if(d<bd){bd=d;best=c;}}
-if(best){state.inCar=best;best.ai=false;
-toast('🚗 '+({beater:'Chatarra oxidada',suv:'SUV moderna',sedan:'Sedán premium'}[best.kind]));
+if(best){state.inCar=best;best.ai=false;state.vx=state.vz=state.vy=0;
+toast('🚗 '+ ({beater:'Chatarra oxidada',suv:'SUV moderna',sedan:'Sedán premium'}[best.kind]));
 if(best.isPolice){state.stars=5;toast('🚔 ¡Robaste un patrullero! 5★');}}}
 function updateHUD(){$('money').textContent='$'+String(clamp(state.money|0,0,999999)).padStart(6,'0');
 let s='';for(let i=0;i<5;i++)s+=`<span class="${i<Math.round(state.stars)?'':'off'}">★</span>`;
@@ -3521,8 +3857,8 @@ else av.obj.position.set(6,0,-6);
 state.py=0;state.cutscene=false;cine=null;CAL.rec=null;$('rec').classList.add('hidden');bars(0);$('alarm').style.opacity='0';
 if(state.inCar){state.inCar=null;av.obj.visible=true;}
 police.forEach(p=>scene.remove(p.mesh));police=[];
-if(progress.active){if(progress.active==='mh')mhCleanup();
-for(const n of progress.cops){const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);scene.remove(n.av.obj);}
+if(progress.active){if(progress.active==='mh')mhCleanup();if(EXTRA_MISSIONS[progress.active])extraMissionCleanup();
+for(const n of progress.cops){ const i=npcs.indexOf(n);if(i>=0)npcs.splice(i,1);scene.remove(n.av.obj);}
 if(progress.gnData&&progress.gnData.mk){scene.remove(progress.gnData.mk);progress.gnData.mk=null;}
 progress.cops=[];progress.active=null;progress.phase=0;placeMarker();toast('❌ Misión fallida — volvé a un marcador');}
 if(reason!=='race')toast('🏥 Te llevaron al hospital... -$200');renderPorts();}
@@ -4160,12 +4496,13 @@ const steps=[
 ['Bosque de los Yeyes...',buildForest],
 ['Árboles y farolas...',buildProps],
 ['Planta Nuclear...',buildPlant],
+['Nueva Planta Nuclear de Marcos...',buildMarcosPlant],
 ['Helicópteros de la cana...',()=>{makeHeli();makeHeli();}],
 ['Lluvia, reflejos y atmósfera...',buildWeather],
 ['Chatarra, SUV y sedanes...',spawnTraffic],
 ['Pintando el mapa GTA...',buildMapCanvas],
 ['Rigs R15 + ciudad viva...',async()=>{await buildAvatars();spawnNPCs();spawnMates();bakeEnv();}]];
-let built=false;
+let built=false,startingGame=false;
 async function ensureBuilt(){if(built)return;built=true;$('loading').classList.remove('hidden');
 for(let i=0;i<steps.length;i++){$('loadMsg').textContent=steps[i][0];$('loadBar').style.width=(i/steps.length*100)+'%';
 await new Promise(r=>setTimeout(r,20));
@@ -4180,9 +4517,10 @@ attachWeapon(av,state.weapon);avatars.forEach(a=>a.obj.visible=true);
 updateSaveChip();renderQuick();renderNet();renderPorts();
 Radio.init();if(Radio.ctx&&Radio.ctx.state==='suspended')Radio.ctx.resume().catch(()=>{});
 if(Radio.station<0&&!epicSynth&&!epicAudio&&!GM2.synth&&!GM2.el)Radio.play(0);}
-async function startGame(slot,fresh){try{
+async function startGame(slot,fresh){if(startingGame)return;startingGame=true;try{
 $('start').classList.add('hidden');$('saves').classList.add('hidden');$('net').classList.add('hidden');
-await playIntro();await ensureBuilt();
+// La intro queda disponible en el botón 🎬, pero no bloquea el arranque de la partida.
+await ensureBuilt();
 state.mode='story';state.slot=clamp(slot|0,0,2);
 progress.done=[];progress.active=null;progress.phase=0;progress.told=false;progress.cops=[];
 exitPlantScene();cleanupCal();stopEpic();stopGM2();tnExit();helisOff();
@@ -4208,7 +4546,7 @@ setTimeout(()=>toast('🏖 Al sur está la playa con agua CGI — [TAB] y "GPS a
 autoSave('inicio de sesión');autoConnectRoom();
 }catch(err){console.error(err);$('loading').classList.add('hidden');
 try{guaranteeAvatars();state.mode='story';state.slot=0;state.controlled=0;state.weapon=0;enterPlay();placeMarker();
-toast('⚠️ Arranque en modo seguro — la historia está disponible');}catch(e2){toast('❌ Error al iniciar: '+err.message);}}}
+toast('⚠️ Arranque en modo seguro — la historia está disponible');}catch(e2){toast('❌ Error al iniciar: '+err.message);}}finally{startingGame=false;}}
 async function startFree(){try{
 $('start').classList.add('hidden');$('saves').classList.add('hidden');
 await playIntro();await ensureBuilt();
@@ -4224,7 +4562,7 @@ else{joinLocal('YEYE-LIBRE');toast('🌐 Juego libre — [N] para crear sala · 
 }catch(err){console.error(err);$('loading').classList.add('hidden');
 try{guaranteeAvatars();state.mode='free';state.controlled=0;state.weapon=0;enterPlay();}catch(e2){}}}
 async function autoConnectRoom(){const room=PARAMS.get('room');if(!room)return;toggleNet(true);await joinRoomOnline(room);}
-$('btnStory').onclick=()=>{renderSlots();toggleSaves(true);};
+$('btnStory').onclick=()=>{let best=-1,ts=-1;for(let i=0;i<3;i++){const d=readSave(i);if(d&&(d.ts||0)>ts){best=i;ts=d.ts||0;}}startGame(best>=0?best:0,best<0);};
 $('btnOnline').onclick=async()=>{if(!state.running)await startFree();toggleNet(true);
 const b=document.querySelector('#netTabs button[data-tab="on"]');if(b)b.click();};
 $('btnFree').onclick=startFree;
