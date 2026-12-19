@@ -1712,6 +1712,14 @@ p[k*3]=sp.getX(i);p[k*3+1]=sp.getY(i);p[k*3+2]=sp.getZ(i);no[k*3]=sn.getX(i);no[
 uv[k*2]=su.getX(i);uv[k*2+1]=su.getY(i);k++;}
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
 g.setAttribute('normal',new THREE.BufferAttribute(no,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));return g;}
+function components(geo){const pos=geo.attributes.position,tc=pos.count/3;
+const key=i=>`${Math.round(pos.getX(i)*8192)},${Math.round(pos.getY(i)*8192)},${Math.round(pos.getZ(i)*8192)}`;
+const map=new Map(),par=new Int32Array(tc);for(let i=0;i<tc;i++)par[i]=i;
+const find=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a];}return a;};
+for(let t=0;t<tc;t++)for(let k=0;k<3;k++){const kk=key(t*3+k),arr=map.get(kk);
+if(arr){const r=find(t);for(const o of arr){const r2=find(o);if(r2!==r)par[r2]=r;}arr.push(t);}else map.set(kk,[t]);}
+const gr=new Map();for(let t=0;t<tc;t++){const r=find(t);if(!gr.has(r))gr.set(r,[]);gr.get(r).push(t);}
+return [...gr.values()].map(tr=>trisGeo(geo,tr));}
 function splitX(geo){const pos=geo.attributes.position,tc=pos.count/3,L=[],Rr=[];
 for(let t=0;t<tc;t++){let cx=0;for(let j=0;j<3;j++)cx+=pos.getX(t*3+j);(cx/3<0?L:Rr).push(t);}
 const o=[];if(L.length)o.push(trisGeo(geo,L));if(Rr.length)o.push(trisGeo(geo,Rr));return o;}
@@ -1763,14 +1771,23 @@ const prep=o=>{let g=o.geometry.clone();if(g.index)g=g.toNonIndexed();g.applyMat
 if(!g.attributes.normal)g.computeVertexNormals();
 if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
 for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);return g;};
-const slots={};for(const k of R15)slots[k]=[];let named=0;
-for(const o of nodes){const k=matchPart(o.name)||matchPart(o.parent?.name);const g=prep(o);
+const named={};for(const o of nodes){const k=matchPart(o.name)||matchPart(o.parent?.name);if(k&&!named[k])named[k]=o;}
+let slots;
+if(Object.keys(named).length>=8){slots={};for(const k of R15)slots[k]=[];
+for(const o of nodes){const k=matchPart(o.name)||matchPart(o.parent?.name),g=prep(o);
 let pieces=[g];if(!k){g.computeBoundingBox();const b=g.boundingBox;if(b.min.x<-W*.02&&b.max.x>W*.02)pieces=splitX(g);}
 for(const pc of pieces){pc.computeBoundingBox();const c=pc.boundingBox.getCenter(new THREE.Vector3());
 const target=k||(c.y>H*.82?'head':(c.y<H*.47?(c.x<0?'leftUpperLeg':'rightUpperLeg'):'upperTorso'));
-if(k)named++;slots[target].push({geo:pc,mat:Array.isArray(o.material)?o.material[0]:o.material,box:pc.boundingBox,c});}}
-if(named<8){const all=[];for(const k of R15)all.push(...slots[k]);
-const seg=segmentR15(all,H,W);for(const k of R15)slots[k]=seg[k];}
+slots[target].push({geo:pc,mat:Array.isArray(o.material)?o.material[0]:o.material,box:pc.boundingBox,c});}}
+}else{const chunks=[];
+for(const o of nodes){const g=prep(o),mat=Array.isArray(o.material)?o.material[0]:o.material;
+let comps=components(g);if(comps.length<2)comps=[g];
+for(const cg of comps){cg.computeBoundingBox();const b=cg.boundingBox;
+const pieces=(b.min.x<-W*.02&&b.max.x>W*.02)?splitX(cg):[cg];
+for(const pc of pieces)chunks.push({geo:pc,mat});}}
+if(!chunks.length){T(`⚠️ ${url}: sin geometría — R15 procedural`);return r15Blocky(fallback);}
+const parts=chunks.map(p=>{p.geo.computeBoundingBox();return{...p,box:p.geo.boundingBox,c:p.geo.boundingBox.getCenter(new THREE.Vector3())};});
+slots=segmentR15(parts,H,W);}
 for(const side of['left','right']){const key=side+'UpperLeg',other=(side==='left'?'right':'left')+'UpperLeg';
 const l=slots[key];if(!l||!l.length)continue;const keep=[],move=[];
 for(const p of l){const sg=side==='left'?-1:1;(Math.sign(p.c.x||sg)===sg?keep:move).push(p);}
